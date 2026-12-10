@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investment Plan vs Actual</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%233b82f6'/><stop offset='1' stop-color='%2310b981'/></linearGradient></defs><rect width='40' height='40' rx='11' fill='url%28%23g%29'/><rect x='9' y='24' width='5.5' height='8' rx='1.6' fill='%23fff' opacity='.7'/><rect x='17.25' y='20' width='5.5' height='12' rx='1.6' fill='%23fff' opacity='.85'/><rect x='25.5' y='15.5' width='5.5' height='16.5' rx='1.6' fill='%23fff'/><path d='M8.5 18.5l7.5-6 5 3.2 9.5-7.2M26.2 8.3h4.5v4.5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+  :root {
+    --side: #0b1a33; --pri: #2563eb; --pri-d: #1d4ed8; --navy: #1e3a8a; --ink: #0f172a; --text: #1f2937; --muted: #64748b;
+    --line: #e4e8ef; --bg: #f3f5fa; --card: #ffffff; --head: #f1f5f9; --green: #059669; --red: #dc2626; --amber: #d97706;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 6px 20px rgba(15,23,42,.05);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, sans-serif; }
+  body.noscroll { overflow: hidden; }
+  svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* layout: sidebar + content */
+  .app { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  aside { background: linear-gradient(180deg, #0b1a33 0%, #0f2548 100%); color: #cbd5e1; position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column; padding: 20px 14px 16px; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 22px; }
+  .brand svg { width: 38px; height: 38px; flex: none; }
+  .brand b { display: block; color: #fff; font-size: 15px; line-height: 1.2; }
+  .brand small { color: #8ea0bd; font-size: 11.5px; }
+  nav { display: flex; flex-direction: column; gap: 3px; }
+  nav button { display: flex; align-items: center; gap: 12px; background: none; border: 0; color: #b8c4d8; padding: 10px 12px; border-radius: 10px;
+    font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+  nav button svg.i { width: 19px; height: 19px; }
+  nav button:hover { background: rgba(255,255,255,.06); color: #fff; }
+  nav button.on { background: rgba(59,130,246,.22); color: #fff; box-shadow: inset 3px 0 0 #60a5fa; }
+  .navsep { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: #6b7c99; padding: 16px 12px 4px; font-weight: 700; }
+  .side-foot { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 11.5px; color: #8ea0bd; }
+  .side-foot .mode { margin-top: 8px; }
+
+  .content { min-width: 0; display: flex; flex-direction: column; }
+  .top { position: sticky; top: 0; z-index: 20; background: rgba(243,245,250,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .topin { display: flex; align-items: center; gap: 12px; padding: 12px 28px; max-width: 1440px; }
+  .mlogo { display: none; width: 30px; height: 30px; flex: none; }
+  .top h1 { margin: 0; font-size: 20px; color: var(--ink); flex: 1; letter-spacing: -.2px; }
+  .acts { display: flex; align-items: center; gap: 8px; }
+  .ibtn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border: 1px solid var(--line); background: #fff; border-radius: 10px;
+    color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .ibtn:hover { border-color: #c7d0dd; background: #f8fafc; }
+  .ibtn.pri { background: var(--pri); border-color: var(--pri); color: #fff; }
+  .ibtn.pri:hover { background: var(--pri-d); }
+  body.editor .ibtn.pri { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }   /* logged in: the button reads Logout */
+  .mode { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 20px; padding: 3px 10px; background: rgba(148,163,184,.18); color: #cbd5e1; }
+  body.editor .mode { background: rgba(16,185,129,.2); color: #6ee7b7; }
+  main { padding: 20px 28px 48px; max-width: 1440px; width: 100%; }
+  .page { display: none; }
+  .page.on { display: block; animation: fade .18s ease-out; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* cards and text */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .card h2, .sech { margin: 0; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 2px; }
+  .sech { margin: 6px 2px 12px; font-size: 16px; }
+  .note { color: var(--muted); font-size: 12px; }
+  label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 5px; letter-spacing: .02em; }
+  select, input, textarea { width: 100%; height: 38px; padding: 0 10px; border: 1px solid #d5dbe5; border-radius: 9px; font: inherit; background: #fff; color: var(--text); }
+  select:focus, input:focus, textarea:focus { outline: 3px solid rgba(37,99,235,.18); border-color: var(--pri); }
+
+  /* info icon: the detail text appears on hover / tap */
+  .tip { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; padding: 0;
+    border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; color: #64748b; font: italic 700 11px/1 Georgia, serif; cursor: help; flex: none; vertical-align: middle; }
+  .tip::before { content: 'i'; }
+  .tip[data-tip=""] { display: none; }
+  .tip:hover::after, .tip:focus::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: -8px; width: max-content; max-width: min(320px, 80vw);
+    background: #0f172a; color: #f1f5f9; font: 400 12px/1.5 "Segoe UI", system-ui, sans-serif; padding: 9px 11px; border-radius: 9px; z-index: 80;
+    white-space: normal; text-align: left; box-shadow: 0 10px 30px rgba(15,23,42,.25); letter-spacing: 0; }
+  .tip.r:hover::after, .tip.r:focus::after { left: auto; right: -8px; }
+
+  /* filter bar */
+  .fbar { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: flex-end; padding: 14px 18px; }
+  .fbar .f { min-width: 140px; flex: 1 1 140px; max-width: 220px; }
+  .fbar .fy { display: flex; flex-direction: column; min-width: 250px; }
+  .yrow { display: flex; gap: 8px; }
+  .yrow select { min-width: 120px; }
+  .seg { display: inline-flex; background: var(--head); border: 1px solid #d5dbe5; border-radius: 9px; padding: 3px; flex: none; height: 38px; }
+  .seg button { border: 0; background: none; padding: 0 11px; border-radius: 7px; font: inherit; font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer; white-space: nowrap; }
+  .seg button.on { background: #fff; color: var(--pri-d); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+  .pbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .qb { height: 38px; background: #fff; border: 1px solid #d5dbe5; border-radius: 9px; padding: 0 12px; font: inherit; font-size: 12.5px; font-weight: 600; color: #334155; cursor: pointer; white-space: nowrap; }
+  .qb:hover { border-color: #b6c2d4; }
+  .qb.on { background: #eff6ff; border-color: #93c5fd; color: var(--pri-d); }
+  .fbar > .tip { margin-bottom: 10px; }
+
+  /* KPI cards */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+  .kpi .kh { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+  .kic { width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .kic svg.i { width: 18px; height: 18px; }
+  .kpi .v { font-size: 24px; font-weight: 800; color: var(--ink); margin: 12px 0 2px; white-space: nowrap; letter-spacing: -.4px; }
+  .kpi .s { font-size: 12px; color: var(--muted); }
+  .kbar { height: 6px; background: #eef2f7; border-radius: 6px; overflow: hidden; margin-top: 10px; }
+  .kbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3b82f6, #10b981); border-radius: 6px; transition: width .4s; }
+  .t-blue { background: #eff6ff; color: #2563eb; } .t-indigo { background: #eef2ff; color: #4f46e5; }
+  .t-green { background: #ecfdf5; color: #059669; } .t-amber { background: #fffbeb; color: #d97706; }
+  .t-red { background: #fef2f2; color: #dc2626; } .t-slate { background: #f1f5f9; color: #475569; }
+
+  /* insight cards (Penjelasan Summary) */
+  .insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .ins { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 12px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    border-top: 3px solid #cbd5e1; min-width: 0; }
+  .ins.green { border-top-color: #10b981; } .ins.amber { border-top-color: #f59e0b; } .ins.red { border-top-color: #ef4444; } .ins.blue { border-top-color: #3b82f6; }
+  .ins-h { display: flex; align-items: center; gap: 9px; font-weight: 700; color: #334155; font-size: 13px; }
+  .ins-h .kic { width: 30px; height: 30px; border-radius: 9px; }
+  .ins-h .badge { margin-left: auto; }
+  .badge { font-size: 11px; font-weight: 700; border-radius: 20px; padding: 2px 9px; background: var(--head); color: #475569; white-space: nowrap; }
+  .badge.red { background: #fee2e2; color: #b91c1c; } .badge.amber { background: #fef3c7; color: #92400e; } .badge.green { background: #d1fae5; color: #065f46; }
+  .ins-v { font-size: 23px; font-weight: 800; color: var(--ink); margin-top: 12px; letter-spacing: -.4px; line-height: 1.2; }
+  .ins-vs { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .ins-m { margin: 12px 0 10px; min-height: 30px; }
+  .ins p { margin: 0 0 10px; font-size: 12.5px; color: #475569; flex: 1; }
+  .ins .more { align-self: flex-start; background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--pri); cursor: pointer; }
+  .ins .more:hover { text-decoration: underline; }
+  .stk { display: flex; height: 10px; border-radius: 6px; overflow: hidden; background: #eef2f7; gap: 2px; }
+  .stk i { display: block; min-width: 4px; }
+  .lg { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 7px; font-size: 11px; color: var(--muted); }
+  .lg span { display: inline-flex; align-items: center; gap: 4px; }
+  .lg span::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+  .hb { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 2px 8px; align-items: center; font-size: 11.5px; margin-bottom: 6px; }
+  .hb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #334155; }
+  .hb em { font-style: normal; text-align: right; color: var(--muted); grid-row: span 2; font-weight: 600; }
+  .hb i { display: block; height: 6px; background: #eef2f7; border-radius: 4px; overflow: hidden; }
+  .hb i b { display: block; height: 100%; border-radius: 4px; }
+  .dn { display: flex; align-items: center; gap: 12px; }
+  .dn svg { width: 54px; height: 54px; flex: none; }
+  .dn .lg { margin-top: 0; flex-direction: column; gap: 3px; font-size: 11.5px; }
+
+  /* tables */
+  .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; margin-top: 12px; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+  th, td { padding: 8px 11px; white-space: nowrap; border-bottom: 1px solid #edf0f5; }
+  th + th, td + td { border-left: 1px solid #f1f3f7; }
+  th { background: var(--head); color: #334155; font-weight: 700; font-size: 12px; text-align: center; }
+  tr:last-child > td { border-bottom: 0; }
+  tr:hover > td { background: #fafbfd; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  td.l { font-weight: 600; color: var(--ink); }
+  tr.tot > td { font-weight: 700; background: #eef3ff; color: var(--navy); }
+  tr.grp > td { font-weight: 700; background: #f8fafc; color: var(--navy); }
+  tr.click { cursor: pointer; }
+  td.wrap { white-space: normal; min-width: 220px; }
+  td small, .cnt { color: var(--muted); font-size: 11px; }
+  .sumgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  /* charts */
+  .ccard { position: relative; }
+  .chead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ctools { display: flex; gap: 6px; flex: none; }
+  .cbtn { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); background: #fff; border-radius: 9px; height: 34px; min-width: 34px;
+    padding: 0 9px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; color: #334155; }
+  .cbtn:hover { background: #f8fafc; }
+  .fsclose { display: none; }
+  .ccard.fs .fsclose { display: inline-flex; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+  .chip { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 11.5px; color: var(--muted); min-width: 110px; }
+  .chip b { display: block; font-size: 15.5px; color: var(--ink); margin-top: 1px; }
+  .chip.green { background: #f0fdf4; border-color: #bbf7d0; } .chip.green b { color: #047857; }
+  .chip.red { background: #fef2f2; border-color: #fecaca; } .chip.red b { color: #b91c1c; }
+  .chart { position: relative; height: 400px; margin-top: 8px; }
+  .chart.tall { height: 450px; }
+  .ccard.fs { position: fixed; inset: 0; z-index: 55; margin: 0; border-radius: 0; border: 0; display: flex; flex-direction: column; overflow: auto; }
+  .ccard.fs .chart { flex: 1; min-height: 320px; height: auto; }
+  .menu { position: absolute; right: 18px; top: 56px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 14px 40px rgba(15,23,42,.18);
+    padding: 6px; z-index: 60; display: none; min-width: 210px; }
+  .menu.on { display: block; }
+  .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 9px 12px; border-radius: 8px; font: inherit; color: #1f2937; cursor: pointer; }
+  .menu button:hover { background: var(--head); }
+
+  /* progress */
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 6px 0 12px; }
+  .tools > div { min-width: 180px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #475569; margin: 4px 0 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid #d5dbe5; display: inline-block; }
+  .prog td.st { text-align: center; min-width: 92px; line-height: 1.25; }
+  .prog td.st small { display: block; }
+  .ok { background: #dcfce7; } .late { background: #fef3c7; } .over { background: #fee2e2; } .due { background: #dbeafe; } .hold { background: #f1f5f9; color: #64748b; }
+  .pbarx { height: 6px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-top: 4px; min-width: 60px; }
+  .pbarx i { display: block; height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); }
+
+  /* forms */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 18px; margin-top: 14px; }
+  .grid .full { grid-column: 1 / -1; }
+  .grid .span2 { grid-column: span 2; }
+  .grid h3 { grid-column: 1 / -1; margin: 8px 0 -4px; font-size: 13px; color: var(--navy); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .actions { display: flex; gap: 8px; margin-top: 18px; align-items: center; flex-wrap: wrap; }
+  .btn { height: 38px; background: var(--pri); color: #fff; border: 0; border-radius: 9px; padding: 0 20px; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--pri-d); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.sec { background: #fff; color: #334155; border: 1px solid #d5dbe5; }
+  .msg { font-size: 13px; }
+  .msg.ok { color: #047857; }
+  .msg.err { color: #b91c1c; }
+  .info { background: #f8fafc; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; font-size: 12.5px; color: #334155; min-height: 38px; }
+  .req { color: #dc2626; }
+
+  /* overlays */
+  #status { position: fixed; inset: 0; background: rgba(243,245,250,.86); display: flex; align-items: center; justify-content: center; z-index: 90; font-weight: 700; color: var(--navy); }
+  #status.hide { display: none; }
+  .modal { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: none; align-items: center; justify-content: center; z-index: 85; padding: 16px; }
+  .modal.on { display: flex; }
+  .modal .box { background: #fff; border-radius: 16px; padding: 22px; text-align: center; max-width: 360px; box-shadow: 0 24px 60px rgba(15,23,42,.3); }
+  .modal h2 { margin: 0; font-size: 16px; color: var(--ink); }
+  .modal .box.wide { max-width: 1000px; width: 100%; max-height: 88vh; overflow: auto; text-align: left; }
+  .dhead { display: flex; align-items: center; gap: 10px; }
+  .dhead h2 { flex: 1; }
+  #detText { margin: 12px 0 0; color: #334155; line-height: 1.6; }
+  #qrBox { display: inline-block; margin: 12px 0; }
+  #qrUrl { font-size: 11px; color: var(--muted); word-break: break-all; }
+  #loginModal .box { text-align: left; width: 340px; }
+  #loginModal input { margin: 10px 0 4px; }
+  body:not(.editor) .edit { display: none !important; }
+
+  @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    aside { position: fixed; top: auto; bottom: 0; left: 0; right: 0; height: auto; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); flex-direction: row;
+      box-shadow: 0 -6px 20px rgba(15,23,42,.18); }
+    .brand, .side-foot, .navsep { display: none; }
+    nav { flex-direction: row; flex: 1; gap: 0; }
+    nav button { flex: 1; flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 10.5px; border-radius: 9px; text-align: center; }
+    nav button.on { box-shadow: none; background: rgba(59,130,246,.25); }
+    .mlogo { display: block; }
+    .topin { padding: 10px 14px; }
+    .top h1 { font-size: 17px; }
+    .ibtn { padding: 0 10px; }
+    .ibtn span { display: none; }
+    main { padding: 14px 12px 96px; }
+    .sumgrid { grid-template-columns: 1fr; gap: 0; }
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    .kpis { gap: 10px; }
+    .kpi { padding: 12px 13px; }
+    .kpi .v { font-size: 17px; }
+    .kpi .kh .kic { width: 28px; height: 28px; }
+    .grid { grid-template-columns: 1fr; }
+    .grid .span2 { grid-column: 1 / -1; }
+    .chart, .chart.tall { height: 340px; }
+    .card { padding: 14px; }
+    .fbar .f { flex-basis: 40%; max-width: none; }
+    .fbar .fy { min-width: 100%; }
+    .yrow select { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M16 8h4v4"/></symbol>
+  <symbol id="i-prog" viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/></symbol>
+  <symbol id="i-act" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-ref" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M17 20h4v-3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
+  <symbol id="i-gap" viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7"/><path d="M17 14l3 3-3 3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M4 7l6 6 4-4 6 6"/><path d="M16 15h4v-4"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.3"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="logo" viewBox="0 0 40 40"><defs><linearGradient id="lgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
+    <rect width="40" height="40" rx="11" fill="url(#lgd)"/><rect x="9" y="24" width="5.5" height="8" rx="1.6" fill="#fff" opacity=".7"/><rect x="17.25" y="20" width="5.5" height="12" rx="1.6" fill="#fff" opacity=".85"/>
+    <rect x="25.5" y="15.5" width="5.5" height="16.5" rx="1.6" fill="#fff"/><path d="M8.5 18.5l7.5-6 5 3.2 9.5-7.2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M26.2 8.3h4.5v4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="app">
+<aside>
+  <div class="brand"><svg><use href="#logo"/></svg><div><b>Investment</b><small>Plan vs Actual</small></div></div>
+  <nav>
+    <button data-p="dash" class="on"><svg class="i"><use href="#i-dash"/></svg><span>Dashboard</span></button>
+    <button data-p="charts"><svg class="i"><use href="#i-chart"/></svg><span>Charts</span></button>
+    <button data-p="progress"><svg class="i"><use href="#i-prog"/></svg><span>Progress</span></button>
+    <div class="navsep edit">Input data</div>
+    <button data-p="plan" class="edit"><svg class="i"><use href="#i-plan"/></svg><span>Input Plan</span></button>
+    <button data-p="actual" class="edit"><svg class="i"><use href="#i-act"/></svg><span>Input Actual</span></button>
+  </nav>
+  <div class="side-foot"><div id="updated"></div><span class="mode" id="mode">View only</span></div>
+</aside>
+
+<div class="content">
+  <div class="top"><div class="topin">
+    <svg class="mlogo"><use href="#logo"/></svg>
+    <h1 id="pageTitle">Dashboard</h1>
+    <div class="acts">
+      <button class="ibtn" id="btnRefresh" title="Muat ulang data"><svg class="i"><use href="#i-ref"/></svg><span>Refresh</span></button>
+      <button class="ibtn" id="btnQr" title="Buka di perangkat lain"><svg class="i"><use href="#i-qr"/></svg><span>QR Code</span></button>
+      <button class="ibtn pri" id="btnLogin" title="Login untuk input dan edit data"><svg class="i"><use href="#i-lock"/></svg><span id="btnLoginT">Login</span></button>
+    </div>
+  </div></div>
+
+<main>
+  <!-- Filters shared by Dashboard, Charts and Progress -->
+  <div class="card fbar" id="filterCard">
+    <div class="fy"><label for="fYear">Year</label>
+      <div class="yrow"><div class="seg" id="fYm"><button data-y="fy" class="on" title="Fiscal Year: April - March">FY</button><button data-y="cal" title="Calendar year: January - December">Calendar</button></div>
+        <select id="fYear"></select></div></div>
+    <div class="f"><label for="fDiv">Division</label><select id="fDiv"></select></div>
+    <div class="f"><label for="fStage">Stage</label><select id="fStage"></select></div>
+    <div class="f"><label for="fFrom">From</label><select id="fFrom"></select></div>
+    <div class="f"><label for="fTo">To</label><select id="fTo"></select></div>
+    <div class="pbar">
+      <button class="qb" data-q="month" title="Bulan ini saja">This month</button>
+      <button class="qb" data-q="ytd" title="Awal tahun s/d bulan ini">Year to date</button>
+      <button class="qb" data-q="all" title="Seluruh bulan pada tahun yang dipilih">Full year</button>
+    </div>
+    <button class="tip r" type="button" data-tip="Tabel dalam Rp Juta. Kartu dan grafik: di bawah Rp 1 Miliar ditulis Juta, mulai Rp 1 Miliar ditulis Miliar (di sumbu grafik: Jt = Juta, M = Miliar)." aria-label="Satuan angka"></button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="page on" id="p-dash">
+    <div class="kpis">
+      <div class="kpi"><div class="kh"><span class="kic t-indigo"><svg class="i"><use href="#i-wallet"/></svg></span>Budget Amount</div><div class="v" id="kBudget">-</div><div class="s" id="kBudgetS"></div></div>
+      <div class="kpi"><div class="kh"><span class="kic t-blue"><svg class="i"><use href="#i-target"/></svg></span>Plan (A)</div><div class="v" id="kPlan">-</div><div class="s" id="kPlanS"></div></div>
+      <div class="kpi"><div class="kh"><span class="kic t-green"><svg class="i"><use href="#i-check"/></svg></span>Act (B)</div><div class="v" id="kAct">-</div><div class="s" id="kActS"></div><div class="kbar"><i id="kActBar"></i></div></div>
+      <div class="kpi"><div class="kh"><span class="kic t-amber"><svg class="i"><use href="#i-gap"/></svg></span>Diff (C = A - B)</div><div class="v" id="kDiff">-</div><div class="s" id="kDiffS"></div></div>
+    </div>
+
+    <h2 class="sech">Penjelasan Summary<button class="tip" type="button" id="exSub" data-tip=""></button></h2>
+    <div class="insights" id="expl"></div>
+
+    <div class="sumgrid">
+      <div class="card">
+        <h2><span id="s1Title">Diff Planning Vs Actual</span><button class="tip" type="button" id="s1Sub" data-tip=""></button></h2>
+        <div class="tw"><table id="tSum1"></table></div>
+      </div>
+      <div class="card">
+        <h2><span id="s2Title">Schedule &amp; Budget Status</span><button class="tip" type="button" id="s2Sub" data-tip=""></button></h2>
+        <div class="tw"><table id="tSum2"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Budget Vs Actual (Rp Juta)<button class="tip" type="button" id="tMonthSub" data-tip=""></button></h2>
+      <div class="tw"><table id="tMonth"></table></div>
+    </div>
+    <div class="card">
+      <h2>Budget Vs Actual by Division (Rp Juta)<button class="tip" type="button" id="tDivSub" data-tip=""></button></h2>
+      <div class="tw"><table id="tDiv"></table></div>
+    </div>
+    <div class="card">
+      <h2>Plan by Department (Rp Juta)<button class="tip" type="button" id="tDeptSub" data-tip=""></button></h2>
+      <div class="tw"><table id="tDept"></table></div>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="page" id="p-charts">
+    <div class="card ccard"><div class="chead"><h2>Plan Vs Actual OBP<button class="tip" type="button" id="c1Sub" data-tip=""></button></h2>
+      <div class="ctools"><button class="cbtn fsclose" data-x="1">Close full screen</button><button class="cbtn" data-m="c1" title="Chart menu" aria-label="Chart menu"><svg class="i"><use href="#i-more"/></svg></button></div></div>
+      <div class="chips" id="c1Chips"></div><div class="chart tall" id="c1"></div></div>
+    <div class="card ccard"><div class="chead"><h2>Proposal Function Meeting Based<button class="tip" type="button" id="c2Sub" data-tip=""></button></h2>
+      <div class="ctools"><button class="cbtn fsclose" data-x="1">Close full screen</button><button class="cbtn" data-m="c2" title="Chart menu" aria-label="Chart menu"><svg class="i"><use href="#i-more"/></svg></button></div></div>
+      <div class="chips" id="c2Chips"></div><div class="chart" id="c2"></div></div>
+    <div class="card ccard"><div class="chead"><h2>Recognized Plan OBP<button class="tip" type="button" id="c3Sub" data-tip=""></button></h2>
+      <div class="ctools"><button class="cbtn fsclose" data-x="1">Close full screen</button><button class="cbtn" data-m="c3" title="Chart menu" aria-label="Chart menu"><svg class="i"><use href="#i-more"/></svg></button></div></div>
+      <div class="chips" id="c3Chips"></div><div class="chart" id="c3"></div></div>
+    <div class="card ccard"><div class="chead"><h2>OBP Status (Budget Breakdown)<button class="tip" type="button" id="c4Sub" data-tip=""></button></h2>
+      <div class="ctools"><button class="cbtn fsclose" data-x="1">Close full screen</button><button class="cbtn" data-m="c4" title="Chart menu" aria-label="Chart menu"><svg class="i"><use href="#i-more"/></svg></button></div></div>
+      <div class="chips" id="c4Chips"></div><div class="chart tall" id="c4"></div></div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="page" id="p-progress">
+    <div class="card">
+      <h2>Progress per Item<button class="tip" type="button" id="prSub" data-tip=""></button></h2>
+      <div class="chips" id="prChips"></div>
+      <div class="tools">
+        <div style="flex:1;max-width:340px"><label for="prSearch">Search</label><input id="prSearch" placeholder="Budget Code, name, department"></div>
+        <div><label for="prShow">Show</label><select id="prShow">
+          <option value="">All items</option><option value="over">With overdue stage</option><option value="run">In progress</option>
+          <option value="new">Not started</option><option value="done">Completed (Payment done)</option><option value="hold">Cancel / Postpone</option></select></div>
+      </div>
+      <div class="legend">
+        <span><i class="ok"></i>Done on time</span><span><i class="late"></i>Done late</span><span><i class="over"></i>Overdue</span>
+        <span><i class="due"></i>Due this month</span><span><i style="background:#fff"></i>Upcoming</span><span><i class="hold"></i>Cancel / Postpone</span>
+      </div>
+      <div class="tw"><table id="tProg" class="prog"></table></div>
+    </div>
+  </section>
+
+  <!-- INPUT PLAN -->
+  <section class="page" id="p-plan">
+    <div class="card">
+      <h2>Investment Item<button class="tip" type="button" data-tip="Pilih item yang ada untuk mengedit, atau biarkan &quot;New item&quot; untuk mendaftarkan item baru."></button></h2>
+      <form id="planForm" autocomplete="off">
+        <div class="grid">
+          <div class="full"><label for="pPick">Item</label><select id="pPick"></select></div>
+          <h3>Item Information</h3>
+          <div><label for="pType">Budget Type</label><select id="pType">
+            <option value="B">Budget</option><option value="RBP">Revise Budget Planning (RBP)</option><option value="NB">No Budget</option></select></div>
+          <div><label for="pCode">Budget Code <span class="req">*</span></label><input id="pCode" maxlength="40"></div>
+          <div><label for="pCc">Cost Center</label><input id="pCc" maxlength="40"></div>
+          <div><label for="pDiv">Division <span class="req">*</span></label><select id="pDiv"></select></div>
+          <div><label for="pDept">Department</label><input id="pDept" list="deptList" maxlength="80"><datalist id="deptList"></datalist></div>
+          <div><label for="pName">Investment Name <span class="req">*</span></label><input id="pName" maxlength="200"></div>
+          <div><label for="pAmount">Amount (Rp Juta) <span class="req">*</span></label><input id="pAmount" type="number" step="0.001" min="0" inputmode="decimal"></div>
+          <div class="full"><label for="pDesc">Investment Description</label><input id="pDesc" maxlength="500"></div>
+          <h3>Schedule Plan (Monthly Base)</h3>
+          <div><label for="pFm">Function Meeting</label><select id="pFm" class="mon"></select></div>
+          <div><label for="pM0">Proposal</label><select id="pM0" class="mon"></select></div>
+          <div><label for="pM1">PR</label><select id="pM1" class="mon"></select></div>
+          <div><label for="pM2">PO</label><select id="pM2" class="mon"></select></div>
+          <div><label for="pM3">GR</label><select id="pM3" class="mon"></select></div>
+          <div><label for="pM4">Installation</label><select id="pM4" class="mon"></select></div>
+          <div><label for="pM5">Payment</label><select id="pM5" class="mon"></select></div>
+          <div><label for="pRec">Recognized Plan</label><select id="pRec" class="mon"></select></div>
+          <div><label for="pStatus">Status</label><select id="pStatus"></select></div>
+          <div class="full"><label for="pRemarks">Remarks (keterangan untuk Postpone / Cancel / Over Budget)</label><input id="pRemarks" maxlength="500"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" id="pSave">Save</button>
+          <button class="btn sec" type="button" id="pClear">Clear</button>
+          <span class="msg" id="pMsg"></span>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Investment List</h2>
+      <div class="tools"><div style="flex:1;max-width:360px"><label for="pSearch">Search</label><input id="pSearch" placeholder="Budget Code, name, department"></div></div>
+      <div class="tw"><table id="tPlan"></table></div>
+    </div>
+  </section>
+
+  <!-- INPUT ACTUAL -->
+  <section class="page" id="p-actual">
+    <div class="card">
+      <h2>Actual Entry<button class="tip" type="button" data-tip="Catat realisasi satu tahap (Proposal, PR, PO, GR, Installation, Payment) untuk item investasi."></button></h2>
+      <form id="actForm" autocomplete="off">
+        <div class="grid">
+          <div><label for="aDate">Date <span class="req">*</span></label><input id="aDate" type="date"></div>
+          <div class="span2"><label for="aCode">Budget Code <span class="req">*</span></label><select id="aCode"></select></div>
+          <div class="full"><div class="info" id="aInfo"></div></div>
+          <div><label for="aStage">Stage <span class="req">*</span></label><select id="aStage"></select></div>
+          <div><label for="aAmount">Amount (Rp Juta) <span class="req">*</span></label><input id="aAmount" type="number" step="0.001" min="0" inputmode="decimal"></div>
+          <div><label for="aDoc">Document No.</label><input id="aDoc" maxlength="100" placeholder="Checksheet / PR / PO No."></div>
+          <div class="full"><label for="aRemarks">Remarks</label><input id="aRemarks" maxlength="500"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" id="aSave">Save</button>
+          <span class="msg" id="aMsg"></span>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <h2>Latest Actual Entries</h2>
+      <div class="tw"><table id="tAct"></table></div>
+    </div>
+  </section>
+</main>
+</div>
+</div>
+
+<div class="menu" id="cMenu">
+  <button data-a="fs" id="mFs">View in full screen</button>
+  <button data-a="png">Download as PNG</button>
+  <button data-a="svg">Download as SVG</button>
+  <button data-a="jpeg">Download as JPEG</button>
+  <button data-a="pdf">Download as PDF</button>
+</div>
+
+<div id="status">Loading data...</div>
+<div class="modal" id="detModal">
+  <div class="box wide">
+    <div class="dhead"><span class="kic" id="detIcon"></span><h2 id="detTitle"></h2><button class="cbtn" id="detClose">Close</button></div>
+    <p id="detText"></p>
+    <div id="detTable"></div>
+  </div>
+</div>
+<div class="modal" id="qrModal">
+  <div class="box">
+    <h2>QR Code</h2>
+    <div class="note">Scan untuk membuka halaman ini di HP.</div>
+    <div id="qrBox"></div>
+    <div id="qrUrl"></div>
+    <div class="actions" style="justify-content:center"><button class="btn sec" id="qrClose">Close</button></div>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <form class="box" id="loginForm" autocomplete="off">
+    <h2>Login</h2>
+    <div class="note">Login untuk input dan edit data. Tanpa login aplikasi hanya bisa dilihat.</div>
+    <label for="lPass" style="margin-top:14px">Password</label>
+    <input id="lPass" type="password" autocomplete="current-password">
+    <div class="msg" id="lMsg"></div>
+    <div class="actions"><button class="btn" type="submit" id="lBtn">Login</button><button class="btn sec" type="button" id="lClose">Cancel</button></div>
+  </form>
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.6.0/echarts.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* Web app URL of the Google Apps Script backend (Deploy > Manage deployments). */
+const API = 'https://script.google.com/macros/s/AKfycbxqL2FcNutLzmwicmBnesMeJV-otRoHsd4j1YJUDeNGp__oxNqBMRjMQs8DSowuABi0/exec';
+const PDF_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+
+const $ = id => document.getElementById(id);
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* Selected year: Fiscal Year (April - March) or calendar year (January - December). YEAR = its 12 months ('YYYY-MM'). */
+const addM = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const yStart = (ym, mode) => mode === 'cal' ? ym.slice(0, 4) + '-01' : (+ym.slice(5, 7) >= 4 ? ym.slice(0, 4) : +ym.slice(0, 4) - 1) + '-04';
+const yMonths = start => Array.from({ length: 12 }, (_, i) => addM(start, i));
+let YMODE = 'fy', YEAR = yMonths(yStart(new Date().toISOString().slice(0, 7), 'fy'));
+const C = { navy: '#1e3a8a', plan: '#bfd0ea', grey: '#94a3b8', acc: '#2563eb', green: '#10b981', red: '#ef4444', amber: '#f59e0b', orange: '#f97316', teal: '#0ea5e9', light: '#cbd5e1', ink: '#334155' };
+let DATA = null, CH = {}, OPT = {}, DET = {};
+const setTip = (id, t) => { $(id).dataset.tip = t; $(id).setAttribute('aria-label', t); };
+/* Editing needs a login. The session key from the server is kept on this device until Logout or until it expires. */
+const TOKEN_KEY = 'investEditToken';
+let TOKEN = localStorage.getItem(TOKEN_KEY) || '';
+
+const monLabel = ym => ym ? MN[+ym.slice(5, 7) - 1] + '-' + ym.slice(2, 4) : '';
+/* Number style follows the workbook (#,##0.00): comma = thousands, dot = decimals. */
+const nf = (v, a, b) => v.toLocaleString('en-US', { minimumFractionDigits: a, maximumFractionDigits: b });
+const fmt = (v, d = 1) => (v == null || Math.abs(v) < 1e-9) ? '-' : nf(v, d, d);
+/* Rupiah text from an amount in Juta Rp: "Rp 700 Juta" below Rp 1 Miliar, "Rp 1.21 Miliar" from Rp 1 Miliar. Short form for chart axes: "Rp 700 Jt", "Rp 1.2 M". */
+function rp(v, short) {
+  if (v == null || isNaN(v)) return '-';
+  const a = Math.round(Math.abs(v) * 1e6) / 1e6, s = v < 0 ? '-' : '';   // drop float noise (110.66499999 -> 110.665)
+  if (a < 0.005) return 'Rp 0';
+  if (a >= 999.995) return s + 'Rp ' + (short ? nf(a / 1000, 0, 2) + ' M' : nf(a / 1000, 2, 2) + ' Miliar');
+  return s + 'Rp ' + nf(a, 0, 2) + (short ? ' Jt' : ' Juta');
+}
+const pct = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '-';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+const r3 = v => v == null ? null : Math.round(v * 1000) / 1000;
+const mdiff = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+/* Budget Type from the Budget Code: "RBP-..." = Revise Budget Planning, "NB-..." = No Budget, other = regular budget item. */
+const TYPE = { B: 'Budget', RBP: 'RBP', NB: 'No Budget' };
+const typeOf = code => /^RBP-/i.test(code) ? 'RBP' : /^NB-/i.test(code) ? 'NB' : 'B';
+const thisMonth = () => new Date().toISOString().slice(0, 7);
+const isOn = id => $(id).classList.contains('on');
+
+/* ---------- data access ---------- */
+async function api(payload) {
+  if (payload && TOKEN && !payload.token) payload = Object.assign({ token: TOKEN }, payload);
+  const opt = payload ? { method: 'POST', body: JSON.stringify(payload) } : { method: 'GET' };
+  const res = await fetch(API, opt);
+  if (!res.ok) throw new Error('Server error (' + res.status + ')');
+  const j = await res.json();
+  if (!j.ok) {
+    if (/^LOGIN_REQUIRED/.test(j.error || '')) { setEditor(''); openLogin('Session expired. Please log in again.'); throw new Error('Please log in again.'); }
+    throw new Error(j.error || 'Request failed');
+  }
+  return j.data;
+}
+
+async function load() {
+  $('status').classList.remove('hide');
+  $('status').textContent = 'Loading data...';
+  try {
+    setData(await api());
+    $('status').classList.add('hide');
+  } catch (e) {
+    $('status').textContent = 'Unable to load data: ' + e.message + '. Check the connection and press Refresh.';
+    $('status').onclick = () => location.reload();
+  }
+}
+
+function setData(d) {
+  DATA = d;
+  DATA.byCode = {};
+  d.plan.forEach(p => { DATA.byCode[p.code] = p; p.last = -1; p.type = typeOf(p.code); p.acts = {}; p.ms = [p.fm, p.rec].concat(p.months).filter(Boolean); });
+  d.actual.forEach(a => {
+    const p = DATA.byCode[a.code]; if (!p) return;
+    const i = d.stages.indexOf(a.stage); if (i > p.last) p.last = i;
+    (p.acts[a.stage] = p.acts[a.stage] || []).push(a);
+    if (a.month) p.ms.push(a.month);
+  });
+  /* Months on the data (plan schedule and actual dates) plus today: they give the years to choose from. */
+  const used = new Set([thisMonth()]);
+  d.plan.forEach(p => p.ms.forEach(m => used.add(m)));
+  d.actual.forEach(a => a.month && used.add(a.month));
+  DATA.used = [...used].sort();
+  /* Month axis: one continuous run of months covering every selectable year (both kinds) and the next Fiscal Year (for planning input). */
+  const lo = yStart(DATA.used[0], 'cal') < yStart(DATA.used[0], 'fy') ? yStart(DATA.used[0], 'cal') : yStart(DATA.used[0], 'fy');
+  const hiM = DATA.used[DATA.used.length - 1], nextFy = addM(yStart(thisMonth(), 'fy'), 23);
+  const hi = [addM(yStart(hiM, 'cal'), 11), addM(yStart(hiM, 'fy'), 11), nextFy].sort().pop();
+  DATA.axis = []; for (let m = lo; m <= hi; m = addM(m, 1)) DATA.axis.push(m);
+  d.divisions = d.divisions.concat([...new Set(d.plan.map(p => p.div))].filter(x => x && !d.divisions.includes(x)).sort());
+  $('updated').textContent = 'Updated ' + d.updated;
+  fillSelects();
+  renderAll();
+}
+/* Year list of the chosen kind; the selected year is kept when it still exists, otherwise the year of today. */
+function fillYears(keep) {
+  const starts = [...new Set(DATA.used.map(m => yStart(m, YMODE)))].sort();
+  opts($('fYear'), starts.map(s => [s, YMODE === 'cal' ? s.slice(0, 4) : 'FY' + s.slice(0, 4) + ' (' + monLabel(s) + ' - ' + monLabel(addM(s, 11)) + ')']), false);
+  const want = keep && starts.includes(keep) ? keep : yStart(thisMonth(), YMODE);
+  $('fYear').value = starts.includes(want) ? want : starts[starts.length - 1];
+  YEAR = yMonths($('fYear').value);
+  document.querySelectorAll('#fYm button').forEach(b => b.classList.toggle('on', b.dataset.y === YMODE));
+}
+/* Period lists hold the 12 months of the selected year. A new year starts at "Year to date" when it holds today, otherwise "Full year". */
+function setYear(start) {
+  const F = $('fFrom').value, T = $('fTo').value;
+  fillYears(start);
+  const mo = YEAR.map(m => [m, monLabel(m)]);
+  opts($('fFrom'), mo, false); opts($('fTo'), mo, false);
+  if (YEAR.includes(F) && YEAR.includes(T)) { $('fFrom').value = F; $('fTo').value = T; markQuick(); }
+  else setQuick(YEAR.includes(thisMonth()) ? 'ytd' : 'all');
+}
+
+/* ---------- selects and period ---------- */
+function opts(el, list, keep) {
+  const cur = el.value;
+  el.innerHTML = list.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
+  if (keep && list.some(o => o[0] === cur)) el.value = cur;
+}
+function fillSelects() {
+  const d = DATA;
+  opts($('fDiv'), [['', 'All']].concat(d.divisions.map(x => [x, x])), true);
+  opts($('fStage'), d.stages.map(x => [x, x]), true);
+  setYear($('fYear').value || '');
+  opts($('pDiv'), [['', '- Select -']].concat(d.divisions.map(x => [x, x])), true);
+  opts($('pStatus'), d.statuses.map(x => [x, x]), true);
+  opts($('aStage'), d.stages.map(x => [x, x]), true);
+  const monthOpts = [['', '-']].concat(d.axis.map(m => [m, monLabel(m)]));
+  document.querySelectorAll('select.mon').forEach(el => opts(el, monthOpts, true));
+  const items = d.plan.slice().sort((a, b) => (a.type === 'B' ? 0 : 1) - (b.type === 'B' ? 0 : 1) || a.code.localeCompare(b.code));
+  opts($('pPick'), [['', 'New item']].concat(items.map(p => [p.code, p.code + ' - ' + p.name])), true);
+  opts($('aCode'), [['', '- Select Budget Code -']].concat(items.map(p => [p.code, p.code + ' - ' + p.name])), true);
+  $('deptList').innerHTML = [...new Set(d.plan.map(p => p.dept).filter(Boolean))].sort().map(x => `<option value="${esc(x)}">`).join('');
+  showInfo();
+}
+/* Current month within the selected year (first / last month when today is outside it). */
+function curMonth() { const t = thisMonth(), ax = YEAR; return ax.includes(t) ? t : t > ax[ax.length - 1] ? ax[ax.length - 1] : ax[0]; }
+function setQuick(q) {
+  const ax = YEAR, cm = curMonth();
+  if (q === 'month') { $('fFrom').value = cm; $('fTo').value = cm; }
+  if (q === 'ytd') { $('fFrom').value = ax[0]; $('fTo').value = cm; }
+  if (q === 'all') { $('fFrom').value = ax[0]; $('fTo').value = ax[ax.length - 1]; }
+  markQuick();
+}
+function markQuick() {
+  const ax = YEAR, cm = curMonth(), F = $('fFrom').value, T = $('fTo').value;
+  const q = F === cm && T === cm ? 'month' : F === ax[0] && T === cm ? 'ytd' : F === ax[0] && T === ax[ax.length - 1] ? 'all' : '';
+  document.querySelectorAll('.qb').forEach(b => b.classList.toggle('on', b.dataset.q === q));
+}
+
+/* ---------- calculations ---------- */
+function calc() {
+  const d = DATA, div = $('fDiv').value, stage = $('fStage').value || d.stages[0], si = d.stages.indexOf(stage);
+  const ax = d.axis, z = () => ax.map(() => 0), at = m => ax.indexOf(m);
+  let F = $('fFrom').value || ax[0], T = $('fTo').value || ax[ax.length - 1];
+  if (F > T) { const x = F; F = T; T = x; }
+  /* Items of the selected year: any schedule month or actual date inside it (an item without any month shows in every year). */
+  const all = d.plan.filter(p => (!div || p.div === div) && (!p.ms.length || p.ms.some(m => YEAR.includes(m))));
+  const items = all.filter(p => p.type === 'B');   // Plan Vs Actual uses regular budget items only (as in the workbook)
+  const codes = new Set(items.map(p => p.code));
+  const P = ax.map((m, i) => i).filter(i => ax[i] >= F && ax[i] <= T);   // months of the selected period
+  const inP = m => !!m && m >= F && m <= T;
+  const acts = d.actual.filter(a => codes.has(a.code) && a.month <= T);   // nothing after the end of the period is counted
+  const A = z(), B = z(), D = z(), E = z(), FM = z(), FMn = z(), RP = z(), RA = z();
+  items.forEach(p => {
+    const i = at(p.months[si]);
+    if (i >= 0) { A[i] += p.amount; if (p.status === 'Cancel') D[i] += p.amount; if (p.status === 'Postpone') E[i] += p.amount; }
+    if (at(p.fm) >= 0) { FM[at(p.fm)] += p.amount; FMn[at(p.fm)]++; }
+    if (at(p.rec) >= 0) RP[at(p.rec)] += p.amount;
+  });
+  acts.forEach(a => {
+    const i = at(a.month); if (i < 0) return;
+    if (a.stage === stage) B[i] += a.amount;
+    if (a.stage === 'Payment') RA[i] += a.amount;
+  });
+  /* Carry over: an Active item not realised in its planned month moves to the next months (until realised / end of period). */
+  const CO = {};
+  items.forEach(p => {
+    const pi = at(p.months[si]); if (pi < 0 || p.status !== 'Active') return;
+    const f = firstAct(p, stage, T);
+    for (let i = pi + 1; i < ax.length && ax[i] <= T; i++) {
+      if (f && f.month < ax[i]) break;
+      (CO[p.months[si]] = CO[p.months[si]] || z())[i] += p.amount;
+    }
+  });
+  return { div, stage, si, F, T, P, inP, all, items, acts, ax, A, B, D, E, FM, FMn, RP, RA, CO };
+}
+/* First actual month and total actual amount of a stage for one item, up to month M. */
+function firstAct(p, stage, M) {
+  const list = (p.acts[stage] || []).filter(a => !M || a.month <= M);
+  if (!list.length) return null;
+  return { month: list.reduce((m, a) => a.month < m ? a.month : m, '9999-99'), amount: sum(list, a => a.amount) };
+}
+/* Months of the period shown in tables and charts: every month of the plan year, other months only when they hold a value. */
+const keepIdx = (r, series) => r.P.filter(i => YEAR.includes(r.ax[i]) || series.some(s => s[i]));
+const pick = (arr, idx) => idx.map(i => arr[i]);
+const acc = arr => { let s = 0; return arr.map(v => s += v); };
+const perTxt = r => r.F === r.T ? monLabel(r.F) : monLabel(r.F) + ' s/d ' + monLabel(r.T);
+const scopeTxt = r => (r.div || 'Semua divisi') + ' · Tahap ' + r.stage + ' · Periode ' + perTxt(r);
+const yearTxt = () => (YMODE === 'cal' ? 'Tahun ' : 'FY') + YEAR[0].slice(0, 4);
+/* Accumulated actual lines stop at the last month that can hold actual data (end of period, today or the latest actual). */
+function actCut(r) {
+  const last = DATA.actual.reduce((m, a) => a.month > m ? a.month : m, '');
+  const now = thisMonth() > last ? thisMonth() : last;
+  return r.T < now ? r.T : now;
+}
+
+/* ---------- render ---------- */
+function renderAll() { renderDash(); renderVisible(); renderPlanList(); renderActList(); }
+function renderVisible() { if (isOn('p-charts')) renderCharts(); if (isOn('p-progress')) renderProgress(); }
+
+function renderDash() {
+  const r = calc(), PL = sum(r.P, i => r.A[i]), AC = sum(r.P, i => r.B[i]), budget = sum(r.items, p => p.amount);
+  const nPlan = r.items.filter(p => r.inP(p.months[r.si])).length;
+  $('kBudget').textContent = rp(budget); $('kBudgetS').textContent = r.items.length + ' item Budget · ' + yearTxt();
+  $('kPlan').textContent = rp(PL); $('kPlanS').textContent = nPlan + ' item, jadwal ' + r.stage + ' ' + perTxt(r);
+  $('kAct').textContent = rp(AC); $('kActS').textContent = pct(AC, PL) + ' dari Plan (A)';
+  $('kActBar').style.width = (PL ? Math.min(100, AC / PL * 100) : 0) + '%';
+  $('kDiff').textContent = rp(PL - AC); $('kDiffS').textContent = PL - AC >= 0 ? 'Plan yang belum terealisasi' : 'Actual melebihi Plan';
+  setTip('tMonthSub', scopeTxt(r) + '. Acc Plan / Acc Act dijumlah mulai bulan awal periode.');
+  renderSummary(r);
+
+  /* Monthly table */
+  const ix = keepIdx(r, [r.A, r.B, r.D, r.E]);
+  const A = pick(r.A, ix), B = pick(r.B, ix), D = pick(r.D, ix), E = pick(r.E, ix);
+  const C_ = A.map((a, i) => a - B[i]), F = C_.map((c, i) => c - D[i] - E[i]);
+  const rows = [['Plan (A)', A, true], ['Act (B)', B, true], ['Diff (C = A - B)', C_, true], ['Cancel (D)', D, true],
+    ['Postpone (E)', E, true], ['Acc Plan', acc(A), false], ['Acc Act', acc(B), false], ['Remain Budget (F = C - D - E)', F, true]];
+  $('tMonth').innerHTML = '<tr><th>Description</th>' + pick(r.ax, ix).map(m => `<th>${monLabel(m)}</th>`).join('') + '<th>Total</th></tr>' +
+    rows.map(([n, v, tot]) => `<tr><td class="l">${n}</td>` + v.map(x => `<td class="n">${fmt(x)}</td>`).join('') +
+      `<td class="n"><b>${tot ? fmt(sum(v, x => x)) : ''}</b></td></tr>`).join('');
+
+  /* Division table: Plan and Act inside the period */
+  const divs = DATA.divisions.filter(x => !r.div || x === r.div);
+  const extra = [...new Set(r.items.map(p => p.div))].filter(x => !divs.includes(x));
+  const list = divs.concat(extra).map(dv => {
+    const it = r.items.filter(p => p.div === dv), cs = new Set(it.map(p => p.code));
+    const a = sum(it.filter(p => r.inP(p.months[r.si])), p => p.amount);
+    const b = sum(r.acts.filter(x => cs.has(x.code) && x.stage === r.stage && r.inP(x.month)), x => x.amount);
+    return [dv, it.length, sum(it, p => p.amount), a, b];
+  }).filter(x => x[1]);
+  const T = list.reduce((t, x) => t.map((v, i) => i ? v + x[i] : v), ['Total', 0, 0, 0, 0]);
+  setTip('tDivSub', scopeTxt(r) + '. Budget Amount = semua item Budget pada tahun terpilih; Plan dan Act = dalam periode.');
+  $('tDiv').innerHTML = '<tr><th>Division</th><th>Items</th><th>Budget Amount</th><th>Plan (A)</th><th>Act (B)</th><th>Diff (C = A - B)</th><th>Act / Plan</th></tr>' +
+    list.concat([T]).map((x, i) => `<tr class="${i === list.length ? 'tot' : ''}"><td>${esc(x[0])}</td><td class="n">${x[1]}</td><td class="n">${fmt(x[2])}</td>` +
+      `<td class="n">${fmt(x[3])}</td><td class="n">${fmt(x[4])}</td><td class="n">${fmt(x[3] - x[4])}</td><td class="n">${pct(x[4], x[3])}</td></tr>`).join('');
+
+  renderDept(r, ix);
+}
+
+/* Department table (as in Sheet1 of the workbook): plan per month with the number of items, plus Act in the period. */
+function renderDept(r, ix) {
+  const months = pick(r.ax, ix), rows = [];
+  const groups = [...new Set(r.items.map(p => p.div))].sort((a, b) => DATA.divisions.indexOf(a) - DATA.divisions.indexOf(b));
+  const line = (label, it, cls) => {
+    const cs = new Set(it.map(p => p.code));
+    const cells = months.map(m => { const l = it.filter(p => p.months[r.si] === m); return [sum(l, p => p.amount), l.length]; });
+    const a = sum(it.filter(p => r.inP(p.months[r.si])), p => p.amount);
+    const b = sum(r.acts.filter(x => cs.has(x.code) && x.stage === r.stage && r.inP(x.month)), x => x.amount);
+    return `<tr class="${cls}"><td>${label}</td><td class="n">${it.length}</td><td class="n">${fmt(sum(it, p => p.amount))}</td>` +
+      cells.map(c => `<td class="n">${c[1] ? fmt(c[0]) + ' <span class="cnt">(' + c[1] + ')</span>' : '-'}</td>`).join('') +
+      `<td class="n"><b>${fmt(a)}</b></td><td class="n">${fmt(b)}</td><td class="n">${pct(b, a)}</td></tr>`;
+  };
+  groups.forEach(dv => {
+    const it = r.items.filter(p => p.div === dv);
+    rows.push(line(esc(dv), it, 'grp'));
+    [...new Set(it.map(p => p.dept || '(no department)'))].sort().forEach(dp =>
+      rows.push(line('&nbsp;&nbsp;&nbsp;' + esc(dp), it.filter(p => (p.dept || '(no department)') === dp), '')));
+  });
+  rows.push(line('Total', r.items, 'tot'));
+  setTip('tDeptSub', scopeTxt(r) + '. Kolom bulan = Plan ' + r.stage + ' (jumlah item dalam kurung).');
+  $('tDept').innerHTML = '<tr><th>Division / Department</th><th>Items</th><th>Budget Amount</th>' + months.map(m => `<th>${monLabel(m)}</th>`).join('') +
+    '<th>Plan (A)</th><th>Act (B)</th><th>Act / Plan</th></tr>' + rows.join('');
+}
+
+/* ---------- summary boxes and their explanation ---------- */
+/* Explanation text of an item: its Remarks plus remarks typed on its actual entries (import notes "Source: ..." are skipped). */
+function remarkOf(p, stage) {
+  const a = (p.acts[stage] || []).map(x => x.remarks).filter(t => t && !/^Source:/i.test(t));
+  return [p.remarks].concat(a).filter(Boolean).join('; ');
+}
+function itemsTable(rows, cols) {
+  return '<div class="tw"><table><tr><th>Budget Code</th><th>Investment Name</th><th>Div</th><th>Department</th>' + cols.map(c => `<th>${c[0]}</th>`).join('') +
+    '<th>Keterangan (Remarks)</th></tr>' + rows.map(x => `<tr><td>${esc(x.p.code)}</td><td class="wrap">${esc(x.p.name)}</td><td>${esc(x.p.div)}</td><td>${esc(x.p.dept)}</td>` +
+      cols.map(c => `<td class="${c[2] || 'n'}">${c[1](x)}</td>`).join('') + `<td class="wrap">${esc(x.rem) || '<span class="note">-</span>'}</td></tr>`).join('') + '</table></div>';
+}
+const q = t => '&ldquo;' + esc(t) + '&rdquo;';
+const nameOf = x => '<b>' + esc(x.p.name) + '</b> (' + esc(x.p.div) + ')';
+const byAmt = (l, f) => l.slice().sort((a, b) => f(b) - f(a));
+const ICO = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const TONE = { green: 't-green', amber: 't-amber', red: 't-red', blue: 't-blue', '': 't-slate' };
+/* Insight card: icon, big number, mini chart and one short sentence. "Detail" opens the full explanation with the item list (DET). */
+function insCard(k, o) {
+  DET[k] = o;
+  return `<article class="ins ${o.tone}" data-k="${k}"><div class="ins-h"><span class="kic ${TONE[o.tone]}">${ICO(o.icon)}</span>${o.title}` +
+    (o.badge ? `<span class="badge ${o.tone}">${o.badge}</span>` : '') + `</div><div class="ins-v">${o.value}</div><div class="ins-vs">${o.sub}</div>` +
+    `<div class="ins-m">${o.mini || ''}</div><p>${o.short}</p><button class="more" type="button" data-det="${k}">Detail${o.rows.length ? ' ' + o.rows.length + ' item' : ''} &rsaquo;</button></article>`;
+}
+const legend = l => '<div class="lg">' + l.map(x => `<span style="--c:${x[1]}">${x[0]}</span>`).join('') + '</div>';
+/* Mini charts: stacked bar of item counts, donut of two counts, horizontal bars of amounts. */
+const stackBar = parts => '<div class="stk">' + parts.filter(x => x[0] > 0).map(x => `<i style="flex:${x[0]};background:${x[1]}" title="${esc(x[2])}: ${x[0]}"></i>`).join('') + '</div>' +
+  legend(parts.filter(x => x[0] > 0).map(x => [x[2] + ' ' + x[0], x[1]]));
+function donut(parts) {
+  const tot = sum(parts, x => x[0]), R = 15.5, L = 2 * Math.PI * R; let off = 0;
+  const arcs = parts.filter(x => x[0] > 0).map(x => { const l = x[0] / tot * L;
+    const s = `<circle cx="20" cy="20" r="${R}" fill="none" stroke="${x[1]}" stroke-width="7" stroke-dasharray="${l.toFixed(2)} ${(L - l).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 20 20)"/>`;
+    off += l; return s; }).join('');
+  return `<div class="dn"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="${R}" fill="none" stroke="#eef2f7" stroke-width="7"/>${arcs}</svg>` +
+    legend(parts.map(x => [x[2] + ': <b>' + x[0] + '</b>', x[1]])) + '</div>';
+}
+function hbars(list, color) {
+  const mx = Math.max(0, ...list.map(x => x[1]));
+  return list.map(x => `<div class="hb"><span title="${esc(x[0])}">${esc(x[0])}</span><em>${rp(x[1], true)}</em><i><b style="width:${mx ? x[1] / mx * 100 : 0}%;background:${x[2] || color}"></b></i></div>`).join('');
+}
+const top3 = (l, f, color) => hbars(byAmt(l, f).slice(0, 3).map(x => [x.p.name, f(x)]), color);
+
+function renderSummary(r) {
+  const ML = perTxt(r), stg = r.stage;
+  $('s1Title').textContent = 'Diff Planning Vs Actual (' + ML + ')';
+  $('s2Title').textContent = 'Schedule & Budget Status (' + ML + ')';
+  const fx = r.all.map(p => ({ p, pm: p.months[r.si] || '', f: firstAct(p, stg, r.T), rem: remarkOf(p, stg) }));
+  const B = fx.filter(x => x.p.type === 'B');
+  const planned = B.filter(x => r.inP(x.pm));
+  const post = planned.filter(x => x.p.status === 'Postpone'), canc = planned.filter(x => x.p.status === 'Cancel');
+  const done = fx.filter(x => x.f && r.inP(x.f.month));   // realised inside the period (first actual of the stage)
+  const cr = done.filter(x => x.p.type === 'B' && x.f.amount < x.p.amount);
+  const bud = done.filter(x => x.p.type !== 'NB');
+  const onS = bud.filter(x => !x.pm || x.f.month <= x.pm), lateS = bud.filter(x => x.pm && x.f.month > x.pm);
+  const onB = bud.filter(x => x.f.amount <= x.p.amount), ovB = bud.filter(x => x.f.amount > x.p.amount);
+  const noB = done.filter(x => x.p.type === 'NB');
+  const amt = x => x.p.amount, fa = x => x.f.amount;
+  const rows1 = [['Postpone', post.length, sum(post, amt)], ['Cancel', canc.length, sum(canc, amt)], ['C/R (Plan - Actual)', cr.length, sum(cr, x => x.p.amount - x.f.amount)]];
+  const rows2 = [['On Schedule', onS.length, sum(onS, fa)], ['On Budget', onB.length, sum(onB, fa)], ['Over Budget', ovB.length, sum(ovB, fa)], ['No Budget', noB.length, sum(noB, fa)]];
+  const tbl = rows => '<tr><th>Description</th><th>Qty</th><th>Amount (Rp Juta)</th></tr>' +
+    rows.map(x => `<tr><td class="l">${x[0]}</td><td class="n">${x[1] || '-'}</td><td class="n">${fmt(x[2])}</td></tr>`).join('');
+  $('tSum1').innerHTML = tbl(rows1); $('tSum2').innerHTML = tbl(rows2);
+  const nR = bud.filter(x => x.p.type === 'RBP').length;
+  setTip('s1Sub', scopeTxt(r) + '. Postpone / Cancel = item Budget dengan jadwal ' + stg + ' dalam periode. C/R = Cost Reduction: Budget Amount - Actual, untuk item yang terealisasi di bawah budget.');
+  setTip('s2Sub', scopeTxt(r) + '. Item yang ' + stg + '-nya terealisasi pada ' + ML + ' (Amount = actual).' + (nR ? ' Termasuk ' + nR + ' item Revise Budget Planning (RBP).' : ''));
+
+  /* ----- explanation (Bahasa Indonesia), computed from the live data ----- */
+  const PL = sum(r.P, i => r.A[i]), AC = sum(r.P, i => r.B[i]);
+  const real = planned.filter(x => x.f), notYet = planned.filter(x => !x.f && x.p.status === 'Active');
+  const holdP = post.filter(x => !x.f), holdC = canc.filter(x => !x.f);
+  const outside = B.filter(x => x.f && r.inP(x.f.month) && !r.inP(x.pm));
+  const outLate = outside.filter(x => x.pm && x.pm < r.F), outEarly = outside.filter(x => x.pm && x.pm > r.T);
+  const backlog = B.filter(x => x.p.status === 'Active' && x.pm && x.pm < r.T && !x.f);
+  const dueNow = B.filter(x => x.p.status === 'Active' && x.pm === r.T && !x.f);
+  const cPlan = ['Budget', x => fmt(x.p.amount)], cPm = ['Jadwal ' + stg, x => monLabel(x.pm) || '-', ''], cAm = ['Actual ' + stg, x => monLabel(x.f.month), ''];
+  const cAct = ['Actual (Rp Juta)', x => fmt(x.f.amount)], cSt = ['Status', x => esc(x.p.status), ''];
+  const val = a => a > 0 ? rp(a) : '(nilai Budget belum diisi)';
+  const S = [];
+  DET = {};
+
+  /* 1. Plan vs Actual */
+  let t = PL || AC ? `Plan ${stg} ${ML}: <b>${rp(PL)}</b> (${planned.length} item). Actual: <b>${rp(AC)}</b>, yaitu <b>${pct(AC, PL)}</b> dari Plan. ` +
+      (PL - AC >= 0 ? `Masih ada selisih <b>${rp(PL - AC)}</b> yang belum terealisasi.` : `Actual melebihi Plan sebesar <b>${rp(AC - PL)}</b>.`)
+    : `Tidak ada jadwal maupun actual ${stg} pada periode ini.`;
+  if (planned.length) t += `<br>Dari ${planned.length} item yang dijadwalkan: <b>${real.length}</b> sudah terealisasi, <b>${holdP.length}</b> Postpone, <b>${holdC.length}</b> Cancel` +
+    `, dan <b>${notYet.length}</b> belum terealisasi (${rp(sum(notYet, amt))}).`;
+  if (outside.length) t += `<br>Selain itu, ${outside.length} item yang jadwalnya di luar periode ini ikut terealisasi di periode ini (${rp(sum(outside, fa))})` +
+    (outLate.length ? `: ${outLate.length} item terlambat dari bulan sebelumnya` : '') + (outEarly.length ? `${outLate.length ? ',' : ':'} ${outEarly.length} item lebih cepat dari jadwal` : '') + '.';
+  S.push(insCard('plan', { title: 'Plan vs Actual', icon: 'target', tone: !PL && !AC ? '' : AC >= PL ? 'green' : 'blue',
+    value: PL ? pct(AC, PL) : AC ? rp(AC) : '-', sub: PL || AC ? `Actual ${rp(AC)} dari Plan ${rp(PL)}` : 'Tidak ada jadwal pada periode ini',
+    mini: planned.length ? stackBar([[real.length, C.green, 'Terealisasi'], [notYet.length, C.red, 'Belum'], [holdP.length, C.amber, 'Postpone'], [holdC.length, C.grey, 'Cancel']]) : '',
+    short: PL || AC ? (PL - AC >= 0 ? `Sisa <b>${rp(PL - AC)}</b> belum terealisasi.` : `Actual melebihi Plan <b>${rp(AC - PL)}</b>.`) +
+      (outside.length ? ` ${outside.length} item di luar jadwal ikut terealisasi.` : '') : `Tidak ada jadwal maupun actual ${stg}.`,
+    long: t, rows: planned.concat(outside),
+    cols: [cPlan, cPm, ['Actual ' + stg, x => x.f ? monLabel(x.f.month) : '-', ''], ['Actual (Rp Juta)', x => x.f ? fmt(x.f.amount) : '-'], cSt] }));
+
+  /* 2. Carry over (Active items past their schedule, not realised) */
+  const blTop = backlog.slice().sort((a, b) => a.pm.localeCompare(b.pm) || b.p.amount - a.p.amount)[0];
+  const blMon = [...new Set(backlog.map(x => x.pm))].sort().map(m => ['Jadwal ' + monLabel(m), sum(backlog.filter(x => x.pm === m), amt)]);
+  S.push(insCard('carry', { title: 'Carry Over', icon: 'clock', tone: backlog.length ? 'red' : 'green', badge: backlog.length + ' item',
+    value: rp(sum(backlog, amt)), sub: backlog.length ? `${backlog.length} item Active lewat jadwal, belum terealisasi` : 'Tidak ada item yang lewat jadwal',
+    mini: hbars(blMon.slice(0, 3), C.red),
+    short: backlog.length ? `Paling lama: ${nameOf(blTop)}, jadwal ${monLabel(blTop.pm)} (+${mdiff(blTop.pm, r.T)} bulan).` : `Semua jadwal ${stg} sebelum ${monLabel(r.T)} sudah terealisasi.`,
+    long: (backlog.length
+      ? `<b>${backlog.length} item</b> Active dengan jadwal ${stg} sebelum ${monLabel(r.T)} belum terealisasi, total <b>${rp(sum(backlog, amt))}</b>. ` +
+        `Paling lama: ${nameOf(blTop)} ${val(blTop.p.amount)}, jadwal ${monLabel(blTop.pm)} (terlambat ${mdiff(blTop.pm, r.T)} bulan).`
+      : `Semua item Active dengan jadwal ${stg} sebelum ${monLabel(r.T)} sudah terealisasi.`) +
+      (dueNow.length ? ` ${dueNow.length} item lagi dijadwalkan ${monLabel(r.T)} dan belum terealisasi (${rp(sum(dueNow, amt))}).` : ''),
+    rows: backlog.slice().sort((a, b) => a.pm.localeCompare(b.pm)), cols: [cPlan, cPm, ['Terlambat', x => mdiff(x.pm, r.T) + ' bulan', '']] }));
+
+  /* 3. Schedule */
+  const lateTop = byAmt(lateS, x => mdiff(x.pm, x.f.month))[0], lateAvg = lateS.length ? (sum(lateS, x => mdiff(x.pm, x.f.month)) / lateS.length).toFixed(1) : 0;
+  const noneYet = `Belum ada item Budget/RBP yang ${stg}-nya terealisasi pada periode ini.`;
+  S.push(insCard('sched', { title: 'Schedule', icon: 'cal', tone: lateS.length ? 'amber' : bud.length ? 'green' : '', badge: bud.length ? onS.length + ' / ' + bud.length : '',
+    value: bud.length ? pct(onS.length, bud.length) : '-', sub: bud.length ? `${onS.length} dari ${bud.length} item tepat waktu` : 'Belum ada realisasi',
+    mini: bud.length ? donut([[onS.length, C.green, 'Tepat waktu'], [lateS.length, C.amber, 'Terlambat']]) : '',
+    short: lateS.length ? `<b>${lateS.length} item</b> terlambat, rata-rata ${lateAvg} bulan.` : bud.length ? 'Tidak ada yang terlambat.' : noneYet,
+    long: bud.length
+      ? `<b>${onS.length} dari ${bud.length} item</b> (${pct(onS.length, bud.length)}) terealisasi tepat waktu (bulan actual sama atau lebih cepat dari jadwal). ` +
+        (lateS.length ? `<b>${lateS.length} item terlambat</b>, rata-rata ${lateAvg} bulan; paling lama: ${nameOf(lateTop)} jadwal ${monLabel(lateTop.pm)}, actual ${monLabel(lateTop.f.month)} (+${mdiff(lateTop.pm, lateTop.f.month)} bulan).`
+          : 'Tidak ada yang terlambat.') + (nR ? ` Termasuk ${nR} item RBP.` : '')
+      : noneYet,
+    rows: byAmt(lateS, x => mdiff(x.pm, x.f.month)), cols: [cPm, cAm, ['Terlambat', x => '+' + mdiff(x.pm, x.f.month) + ' bulan'], cPlan, cAct] }));
+
+  /* 4. Budget (On / Over Budget) */
+  const ovR = ovB.filter(x => x.p.type === 'RBP');
+  const ovAmt = sum(ovB, x => x.f.amount - x.p.amount), ovTop = byAmt(ovB, x => x.f.amount - x.p.amount)[0];
+  S.push(insCard('budget', { title: 'Budget', icon: 'alert', tone: ovB.length ? 'red' : bud.length ? 'green' : '', badge: ovB.length ? ovB.length + ' Over' : '',
+    value: rp(ovAmt), sub: ovB.length ? `kelebihan dari ${ovB.length} item Over Budget` : 'tidak ada kelebihan budget',
+    mini: bud.length ? donut([[onB.length, C.green, 'On Budget'], [ovB.length, C.red, 'Over Budget']]) : '',
+    short: ovB.length ? `Terbesar: ${nameOf(ovTop)} +${pct(ovTop.f.amount - ovTop.p.amount, ovTop.p.amount)}.` + (ovR.length ? ` Termasuk ${ovR.length} item RBP.` : '')
+      : bud.length ? 'Semua item terealisasi sesuai budget.' : noneYet,
+    long: bud.length
+      ? `<b>${onB.length} item</b> On Budget (actual &le; budget). ` + (ovB.length
+        ? `<b>${ovB.length} item Over Budget</b> dengan total kelebihan <b>${rp(ovAmt)}</b>. Terbesar: ${nameOf(ovTop)} budget ${rp(ovTop.p.amount)}, actual ${rp(ovTop.f.amount)} (+${pct(ovTop.f.amount - ovTop.p.amount, ovTop.p.amount)})` +
+          (ovTop.rem ? `, keterangan: ${q(ovTop.rem)}` : ', belum ada keterangan') + '.' +
+          (ovR.length ? ` Termasuk ${ovR.length} item RBP (${rp(sum(ovR, x => x.f.amount - x.p.amount))}) yang tidak masuk grafik OBP Status, karena grafik itu hanya item Budget.` : '')
+        : 'Tidak ada item Over Budget.')
+      : noneYet,
+    rows: byAmt(ovB, x => x.f.amount - x.p.amount), cols: [cPlan, cAct, ['Lebih (Rp Juta)', x => fmt(x.f.amount - x.p.amount)], cAm] }));
+
+  /* 5. C/R (Cost Reduction) */
+  const crAmt = sum(cr, x => x.p.amount - x.f.amount), crTop = byAmt(cr, x => x.p.amount - x.f.amount)[0];
+  S.push(insCard('cr', { title: 'C/R (Cost Reduction)', icon: 'down', tone: cr.length ? 'green' : '', badge: cr.length ? cr.length + ' item' : '',
+    value: rp(crAmt), sub: cr.length ? `penghematan dari ${cr.length} item (${pct(crAmt, sum(cr, amt))})` : 'belum ada penghematan',
+    mini: cr.length ? hbars([['Budget', sum(cr, amt), C.plan], ['Actual', sum(cr, fa), C.green]]) : '',
+    short: cr.length ? `Terbesar: ${nameOf(crTop)} hemat ${rp(crTop.p.amount - crTop.f.amount)}.` : 'Tidak ada item Budget yang terealisasi di bawah budget.',
+    long: cr.length
+      ? `<b>${cr.length} item</b> terealisasi di bawah budget, total penghematan <b>${rp(crAmt)}</b> (budget ${rp(sum(cr, amt))}, actual ${rp(sum(cr, fa))}, hemat ${pct(crAmt, sum(cr, amt))}). ` +
+        `Terbesar: ${nameOf(crTop)} hemat ${rp(crTop.p.amount - crTop.f.amount)} dari budget ${rp(crTop.p.amount)}.`
+      : `Belum ada penghematan: tidak ada item Budget yang terealisasi di bawah budget pada periode ini.`,
+    rows: byAmt(cr, x => x.p.amount - x.f.amount), cols: [cPlan, cAct, ['Hemat (Rp Juta)', x => fmt(x.p.amount - x.f.amount)], cAm] }));
+
+  /* 6-7. Postpone and Cancel */
+  const holdText = (l, word) => {
+    if (!l.length) return `Tidak ada item ${word} dengan jadwal ${stg} pada periode ini.`;
+    const top = byAmt(l, amt)[0], noRem = l.filter(x => !x.rem).length;
+    return `<b>${l.length} item</b> senilai <b>${rp(sum(l, amt))}</b> ${word === 'Postpone' ? 'ditunda (status Postpone)' : 'dibatalkan (status Cancel)'}. ` +
+      `Terbesar: ${nameOf(top)} ${val(top.p.amount)}, jadwal ${stg} ${monLabel(top.pm)}` + (top.rem ? `, keterangan: ${q(top.rem)}` : '') + '.' +
+      (noRem ? ` ${noRem} item belum diberi keterangan (isi kolom Remarks di Input Plan).` : '');
+  };
+  const holdShort = (l, word) => {
+    if (!l.length) return `Tidak ada item ${word} pada periode ini.`;
+    const noRem = l.filter(x => !x.rem).length;
+    return `Terbesar: ${nameOf(byAmt(l, amt)[0])}.` + (noRem ? ` ${noRem} item belum ada keterangan.` : '');
+  };
+  [['post', 'Postpone', post, 'pause', 'amber', 'ditunda'], ['canc', 'Cancel', canc, 'x', 'red', 'dibatalkan']].forEach(([k, word, l, icon, tone, verb]) =>
+    S.push(insCard(k, { title: word, icon, tone: l.length ? tone : '', badge: l.length + ' item', value: rp(sum(l, amt)),
+      sub: l.length ? `${l.length} item ${verb}` : `tidak ada item ${verb}`, mini: top3(l, amt, tone === 'red' ? C.red : C.amber),
+      short: holdShort(l, word), long: holdText(l, word), rows: byAmt(l, amt), cols: [cPlan, cPm] })));
+
+  /* 8. No Budget */
+  S.push(insCard('nb', { title: 'No Budget', icon: 'tag', tone: noB.length ? 'amber' : '', badge: noB.length + ' item', value: rp(sum(noB, fa)),
+    sub: noB.length ? `${noB.length} item tanpa budget terealisasi` : 'tidak ada item tanpa budget', mini: top3(noB, fa, C.amber),
+    short: noB.length ? `Terbesar: ${nameOf(byAmt(noB, fa)[0])}.` : 'Tidak ada item No Budget yang terealisasi.',
+    long: noB.length
+      ? `<b>${noB.length} item tanpa budget</b> (No Budget) terealisasi senilai <b>${rp(sum(noB, fa))}</b>: ` + byAmt(noB, fa).slice(0, 3).map(x => `${esc(x.p.name)} (${rp(x.f.amount)})`).join(', ') + (noB.length > 3 ? ', dan lainnya' : '') + '.'
+      : 'Tidak ada item No Budget yang terealisasi pada periode ini.',
+    rows: byAmt(noB, fa), cols: [cAct, cAm] }));
+
+  setTip('exSub', 'Dihitung langsung dari data terbaru (' + DATA.updated + ') · ' + scopeTxt(r) + '. Klik "Detail" untuk penjelasan lengkap dan daftar item.');
+  $('expl').innerHTML = S.join('');
+}
+/* Detail window of an insight card */
+function openDetail(k) {
+  const o = DET[k]; if (!o) return;
+  $('detIcon').className = 'kic ' + TONE[o.tone]; $('detIcon').innerHTML = ICO(o.icon);
+  $('detTitle').textContent = o.title; $('detText').innerHTML = o.long;
+  $('detTable').innerHTML = o.rows.length ? itemsTable(o.rows, o.cols) : '';
+  $('detModal').classList.add('on');
+}
+$('expl').onclick = e => { const b = e.target.closest('[data-det]'); if (b) openDetail(b.dataset.det); };
+$('detClose').onclick = () => $('detModal').classList.remove('on');
+$('detModal').onclick = e => { if (e.target.id === 'detModal') $('detModal').classList.remove('on'); };
+
+/* ---------- charts (Apache ECharts) ---------- */
+const TITLES = { c1: 'Plan Vs Actual OBP', c2: 'Proposal Function Meeting Based', c3: 'Recognized Plan OBP', c4: 'OBP Status (Budget Breakdown)' };
+const yAx = (name, extra) => Object.assign({ type: 'value', name, min: 0, nameTextStyle: { color: '#94a3b8', align: 'left', fontSize: 11 },
+  axisLine: { show: false }, axisTick: { show: false },
+  axisLabel: { formatter: v => rp(v, true), color: '#94a3b8', fontSize: 11 }, splitLine: { lineStyle: { color: '#eef1f6', type: 'dashed' } } }, extra || {});
+const grad = (a, b) => ({ type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: a }, { offset: 1, color: b }] });
+const TIPBOX = { backgroundColor: 'rgba(255,255,255,.97)', borderColor: '#e2e8f0', borderWidth: 1, padding: [10, 12], textStyle: { color: '#1f2937', fontSize: 12 },
+  extraCssText: 'border-radius:10px;box-shadow:0 10px 30px rgba(15,23,42,.14);' };
+function tip(params) {
+  const ps = (Array.isArray(params) ? params : [params]).filter(p => p.value != null && p.seriesName !== '_base' && !(String(p.seriesId).startsWith('co|') && !p.value));
+  if (!ps.length) return '';
+  return '<div style="font-weight:700;margin-bottom:6px;color:#0f172a">' + esc(ps[0].axisValueLabel || ps[0].name) + '</div>' + ps.map(p =>
+    '<div style="display:flex;gap:14px;justify-content:space-between;line-height:1.7"><span>' + p.marker +
+    (String(p.seriesId).startsWith('co|') ? 'Carry over dari ' + p.seriesId.slice(3) : esc(p.seriesName)) + '</span><b>' + rp(p.value) + '</b></div>').join('');
+}
+function baseOpt(labels, y1, y2) {
+  return {
+    animationDuration: 500, animationEasing: 'cubicOut', textStyle: { fontFamily: '"Segoe UI", Inter, system-ui, sans-serif' },
+    grid: { left: 8, right: 20, top: 48, bottom: 48, containLabel: true },
+    tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(37,99,235,.06)' } }, formatter: tip, confine: true }, TIPBOX),
+    legend: { bottom: 0, itemGap: 16, itemWidth: 12, itemHeight: 12, icon: 'roundRect', textStyle: { color: '#475569', fontSize: 12 } },
+    xAxis: { type: 'category', data: labels, axisTick: { show: false }, axisLine: { lineStyle: { color: '#e2e8f0' } }, axisLabel: { color: '#475569', margin: 12 } },
+    yAxis: y2 ? [yAx(y1), yAx(y2, { alignTicks: true, splitLine: { show: false } })] : [yAx(y1)]
+  };
+}
+const sBar = (name, data, color, stack, extra) => Object.assign({ type: 'bar', name, id: name, data: data.map(r3), stack, barMaxWidth: 30, barGap: '18%',
+  itemStyle: { color, borderRadius: [5, 5, 0, 0] } }, extra || {});
+/* Accumulated line; the last point carries its value as a label. */
+function sLine(name, data, color, dashed) {
+  let last = -1; data.forEach((v, i) => { if (v != null) last = i; });
+  return { type: 'line', name, id: name, yAxisIndex: 1, symbol: 'circle', symbolSize: 7, showSymbol: true, smooth: 0.3, smoothMonotone: 'x', connectNulls: false, z: 5,
+    labelLayout: { moveOverlap: 'shiftY' }, lineStyle: { color, width: 2.5, type: dashed ? 'dashed' : 'solid' }, itemStyle: { color, borderColor: '#fff', borderWidth: 2 },
+    areaStyle: dashed ? undefined : { color: grad(color + '2e', color + '00') },
+    data: data.map((v, i) => i === last ? { value: r3(v), label: { show: true, position: 'top', distance: 8, formatter: p => rp(p.value, true), color: '#fff', fontWeight: 700, fontSize: 11,
+      backgroundColor: color, borderRadius: 5, padding: [3, 6] } } : r3(v)) };
+}
+function chips(id, list) {
+  $(id + 'Chips').innerHTML = list.map(c => `<div class="chip ${c[2] || ''}" data-t="${esc(c[0] + ': ' + c[1])}">${esc(c[0])}<b>${esc(c[1])}</b></div>`).join('');
+}
+function draw(id, option) {
+  OPT[id] = option;
+  if (!window.echarts) { $(id).innerHTML = '<p class="note">Chart library could not be loaded. Check the internet connection and press Refresh.</p>'; return; }
+  if (!CH[id]) CH[id] = echarts.init($(id));
+  CH[id].resize();
+  /* Show every month; tilt the labels when the chart is too narrow for them. */
+  const xa = option.xAxis, w = CH[id].getWidth();
+  if (xa && !xa.axisLabel.width) Object.assign(xa.axisLabel, { interval: 0, rotate: xa.data.length * 62 > w - 140 ? 40 : 0 });
+  if (option.legend && option.legend.show !== false && w < 560) option.grid = Object.assign({}, option.grid, { bottom: 70 });   // legend wraps to 2 lines on phones
+  CH[id].setOption(option, true);
+}
+const accTo = (arr, idx, r, cut) => { let s = 0; return arr.map((v, k) => r.ax[idx[k]] <= cut ? (s += v) : null); };
+
+function renderCharts() {
+  if (!DATA) return;
+  const r = calc(), sc = r.div || 'Semua divisi', per = perTxt(r), cut = actCut(r), iT = r.ax.indexOf(r.T);
+
+  /* 1. Plan vs Actual with carry over */
+  const coKeys = Object.keys(r.CO).sort();
+  let ix = keepIdx(r, [r.A, r.B].concat(coKeys.map(k => r.CO[k])));
+  const L = pick(r.ax, ix).map(monLabel), A = pick(r.A, ix), B = pick(r.B, ix);
+  const tA = sum(r.P, i => r.A[i]), tB = sum(r.P, i => r.B[i]);
+  /* Month-of-origin text only on carry-over boxes tall enough to hold it (7% of the tallest Plan + carry-over column). */
+  const minBox = Math.max(0, ...ix.map(i => r.A[i] + sum(coKeys, k => r.CO[k][i]))) * 0.07;
+  const co = coKeys.map(k => sBar('Carry Over', pick(r.CO[k], ix), 'rgba(37,99,235,0.05)', 'plan', {
+    id: 'co|' + (YEAR.includes(k) ? MN[+k.slice(5, 7) - 1] : monLabel(k)),
+    itemStyle: { color: 'rgba(37,99,235,0.05)', borderColor: '#64748b', borderType: 'dashed', borderWidth: 1.2, borderRadius: 3 },
+    label: { show: true, position: 'inside', fontSize: 10, color: '#475569', formatter: p => p.value > 0 && p.value >= minBox ? (YEAR.includes(k) ? MN[+k.slice(5, 7) - 1] : monLabel(k)) : '' },
+    labelLayout: { hideOverlap: true } }));
+  const coItems = r.items.filter(p => p.status === 'Active' && p.months[r.si] && p.months[r.si] < r.T && !((f => f && f.month < r.T)(firstAct(p, r.stage, r.T))));
+  const coNow = iT >= 0 ? sum(Object.values(r.CO), a => a[iT]) : 0;
+  chips('c1', [['Total Acc Plan', rp(tA)], ['Total Acc Actual', rp(tB)], ['Achievement', pct(tB, tA), tB >= tA && tA ? 'green' : ''],
+    ['Gap (Plan - Actual)', rp(tA - tB), tA - tB > 0 ? 'red' : 'green'], ['Carry over ke ' + monLabel(r.T), rp(coNow) + ' · ' + coItems.length + ' item']]);
+  setTip('c1Sub', sc + ' · Tahap ' + r.stage + ' · ' + per + '. Batang Plan = jadwal, Act = realisasi. Kotak garis putus-putus = carry over (item belum terealisasi), labelnya = bulan asal.');
+  draw('c1', Object.assign(baseOpt(L, 'Monthly', 'Accumulated'), {
+    series: [sBar('Plan (A)', A, C.plan, 'plan', co.length ? { itemStyle: { color: C.plan, borderRadius: 0 } } : null)].concat(co, [sBar('Act (B)', B, grad('#3b82f6', '#1e40af'), 'act'),
+      sLine('Acc Plan', acc(A), C.grey, true), sLine('Acc Act', accTo(B, ix, r, cut), C.acc)]) }));
+
+  /* 2. Function Meeting */
+  ix = keepIdx(r, [r.FM]); const FMv = pick(r.FM, ix), FMn = pick(r.FMn, ix), tF = sum(FMv, x => x), nF = sum(FMn, x => x);
+  chips('c2', [['Total Acc Plan (Function Meeting)', rp(tF)], ['Items', nF + ' item'], ['Rata-rata per item', rp(nF ? tF / nF : 0)]]);
+  setTip('c2Sub', sc + ' · ' + per + '. Budget Amount menurut bulan rencana Function Meeting; angka di atas batang = nilai dan jumlah item.');
+  draw('c2', Object.assign(baseOpt(pick(r.ax, ix).map(monLabel), 'Monthly', 'Accumulated'), {
+    series: [sBar('Function Meeting Plan', FMv, grad('#38bdf8', '#2563eb'), null, { labelLayout: { moveOverlap: 'shiftY' }, label: { show: true, position: 'top', color: '#334155', fontSize: 11, fontWeight: 600, lineHeight: 15,
+      formatter: p => p.value ? rp(p.value, true) + '\n' + FMn[p.dataIndex] + ' item' : '' } }), sLine('Acc Plan', acc(FMv), C.orange)] }));
+
+  /* 3. Recognized */
+  ix = keepIdx(r, [r.RP, r.RA]); const RP = pick(r.RP, ix), RA = pick(r.RA, ix), tP = sum(RP, x => x), tR = sum(RA, x => x);
+  chips('c3', [['Total Acc Plan', rp(tP)], ['Total Acc Actual', rp(tR)], ['Achievement', pct(tR, tP), tR >= tP && tP ? 'green' : ''], ['Gap (Plan - Actual)', rp(tP - tR), tP - tR > 0 ? 'red' : 'green']]);
+  setTip('c3Sub', sc + ' · ' + per + '. Plan menurut bulan Recognized Plan, Actual menurut tanggal Payment.');
+  draw('c3', Object.assign(baseOpt(pick(r.ax, ix).map(monLabel), 'Monthly', 'Accumulated'), {
+    series: [sBar('Plan', RP, C.plan), sBar('Act', RA, grad('#34d399', '#047857')), sLine('Acc Plan', acc(RP), C.grey, true), sLine('Acc Act', accTo(RA, ix, r, cut), '#059669')] }));
+
+  /* 4. Budget breakdown (waterfall) */
+  const W = bridge(r);
+  chips('c4', [['Budget Amount', rp(W.budget) + ' · ' + W.n + ' item'], ['Sudah terealisasi', rp(W.actual) + ' · ' + pct(W.actual, W.budget)],
+    ['C/R (hemat)', rp(W.cr), W.cr ? 'green' : ''], ['Over Budget', rp(W.over), W.over ? 'red' : ''], ['Belum terealisasi', rp(W.open)]]);
+  setTip('c4Sub', sc + ' · Tahap ' + r.stage + ' · posisi s/d ' + monLabel(r.T) + '. Budget item Budget dipecah menurut status; seluruh batang (kecuali Budget) dijumlah = Budget.');
+  let lvl = 0; const base = [], val = [], col = [];
+  W.steps.forEach((s, i) => {
+    if (i === 0) { base.push(0); val.push(s.v); lvl = s.v; col.push(grad('#3b5bdb', '#1e3a8a')); return; }
+    const nl = lvl - s.v; base.push(Math.min(lvl, nl)); val.push(Math.abs(s.v)); col.push(s.c); lvl = nl;
+  });
+  draw('c4', Object.assign(baseOpt(W.steps.map(s => s.l), 'Rp'), {
+    tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(37,99,235,.06)' } }, confine: true,
+      formatter: ps => { const s = W.steps[ps[0].dataIndex]; return '<div style="font-weight:700;color:#0f172a">' + esc(s.l) + '</div><b>' + sv(s.v) + '</b> · ' + s.n + ' item' + (s.t ? '<div style="color:#64748b;margin-top:2px">' + esc(s.t) + '</div>' : ''); } }, TIPBOX),
+    legend: { show: false }, grid: { left: 8, right: 16, top: 52, bottom: 8, containLabel: true },
+    xAxis: { type: 'category', data: W.steps.map(s => s.l), axisTick: { show: false }, axisLine: { lineStyle: { color: '#e2e8f0' } }, axisLabel: { interval: 0, width: 84, overflow: 'break', color: '#475569', fontSize: 11, lineHeight: 14 } },
+    series: [{ type: 'bar', name: '_base', stack: 'w', data: base.map(r3), itemStyle: { color: 'transparent' }, silent: true },
+      { type: 'bar', name: 'Amount', stack: 'w', barMaxWidth: 46, data: val.map((v, i) => ({ value: r3(v), itemStyle: { color: col[i], borderRadius: 5 } })),
+        label: { show: true, position: 'top', color: '#334155', fontSize: 11, fontWeight: 600, lineHeight: 15, formatter: p => sv(W.steps[p.dataIndex].v, true) + '\n' + W.steps[p.dataIndex].n + ' item' } }] }));
+}
+const sv = (v, short) => v < 0 ? '+' + rp(-v, short) : rp(v, short);   // Over Budget raises the level, shown with "+"
+/* Budget of the Budget items split by status, as of the end of the period. Every item falls in exactly one group, so the parts add up to the Budget. */
+function bridge(r) {
+  const fx = r.items.map(p => ({ p, pm: p.months[r.si] || '', f: firstAct(p, r.stage, r.T) }));
+  const real = fx.filter(x => x.f), rest = fx.filter(x => !x.f), act = rest.filter(x => x.p.status === 'Active');
+  const S = l => sum(l, x => x.p.amount);
+  const crL = real.filter(x => x.f.amount < x.p.amount), ovL = real.filter(x => x.f.amount > x.p.amount);
+  const W = { n: fx.length, budget: S(fx), actual: sum(real, x => x.f.amount), cr: sum(crL, x => x.p.amount - x.f.amount), over: sum(ovL, x => x.f.amount - x.p.amount) };
+  const steps = [{ l: 'Budget', v: W.budget, n: fx.length, c: C.navy, t: 'Total Budget Amount' },
+    { l: 'Sudah terealisasi', v: W.actual, n: real.length, c: C.acc, t: 'Nilai actual ' + r.stage },
+    { l: 'C/R (hemat)', v: W.cr, n: crL.length, c: C.green, t: 'Budget - actual, item di bawah budget' },
+    { l: 'Over Budget', v: -W.over, n: ovL.length, c: C.red, t: 'Actual - budget, item di atas budget (menambah)' },
+    { l: 'Cancel', v: S(rest.filter(x => x.p.status === 'Cancel')), n: rest.filter(x => x.p.status === 'Cancel').length, c: C.grey },
+    { l: 'Postpone', v: S(rest.filter(x => x.p.status === 'Postpone')), n: rest.filter(x => x.p.status === 'Postpone').length, c: C.amber },
+    { l: 'Belum terealisasi (jadwal s/d ' + monLabel(r.T) + ')', v: S(act.filter(x => x.pm && x.pm <= r.T)), n: act.filter(x => x.pm && x.pm <= r.T).length, c: '#f87171', t: 'Jadwal sudah lewat / bulan ini' }];
+  [...new Set(act.filter(x => x.pm > r.T).map(x => x.pm))].sort().forEach(m => {
+    const l = act.filter(x => x.pm === m); steps.push({ l: 'Plan ' + monLabel(m), v: S(l), n: l.length, c: C.plan, t: 'Dijadwalkan ' + monLabel(m) });
+  });
+  const ns = act.filter(x => !x.pm); steps.push({ l: 'Tanpa jadwal', v: S(ns), n: ns.length, c: C.light, t: 'Belum ada bulan rencana ' + r.stage });
+  W.steps = steps.filter((s, i) => i === 0 || Math.abs(s.v) > 1e-9 || s.n);
+  W.open = sum(steps.slice(4), s => s.v);
+  return W;
+}
+
+/* ---------- chart menu: full screen and downloads ---------- */
+let MENU_ID = '';
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = e => {
+  e.stopPropagation();
+  const m = $('cMenu'), card = b.closest('.ccard');
+  if (m.classList.contains('on') && MENU_ID === b.dataset.m) { m.classList.remove('on'); return; }
+  MENU_ID = b.dataset.m; card.appendChild(m);
+  $('mFs').textContent = card.classList.contains('fs') ? 'Exit full screen' : 'View in full screen';
+  m.classList.add('on');
+});
+document.addEventListener('click', () => $('cMenu').classList.remove('on'));
+$('cMenu').onclick = async e => {
+  const a = e.target.dataset.a; if (!a) return;
+  $('cMenu').classList.remove('on');
+  if (a === 'fs') { $(MENU_ID).closest('.ccard').classList.contains('fs') ? exitFs() : fullScreen(MENU_ID); return; }
+  try { await exportChart(MENU_ID, a); } catch (err) { alert('Download failed: ' + err.message); }
+};
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = e => { e.stopPropagation(); exitFs(); });
+function fullScreen(id) {
+  const card = $(id).closest('.ccard');
+  card.classList.add('fs'); document.body.classList.add('noscroll');
+  if (card.requestFullscreen) card.requestFullscreen().catch(() => {});
+  setTimeout(() => CH[id] && CH[id].resize(), 80);
+}
+function exitFs() {
+  const card = document.querySelector('.ccard.fs'); if (!card) return;
+  card.classList.remove('fs'); document.body.classList.remove('noscroll');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  setTimeout(() => Object.values(CH).forEach(c => c.resize()), 80);
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) exitFs(); setTimeout(() => Object.values(CH).forEach(c => c.resize()), 80); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { exitFs(); $('cMenu').classList.remove('on'); $('detModal').classList.remove('on'); } });
+let RSZ = 0;
+window.addEventListener('resize', () => { Object.values(CH).forEach(c => c.resize()); clearTimeout(RSZ); RSZ = setTimeout(() => { if (DATA && isOn('p-charts')) renderCharts(); }, 250); });
+
+/* The downloaded picture carries the title, the filter, and the totals. */
+function exportOpt(id) {
+  const o = Object.assign({}, OPT[id]), totals = [...$(id + 'Chips').querySelectorAll('.chip')].map(c => c.dataset.t).join('     ');
+  o.backgroundColor = '#ffffff'; o.animation = false;
+  o.title = { text: TITLES[id], left: 'center', top: 12, textStyle: { color: C.navy, fontSize: 20, fontWeight: 700 },
+    subtext: $(id + 'Sub').dataset.tip + '\n' + totals, subtextStyle: { color: '#404040', fontSize: 13, lineHeight: 20, width: 1300, overflow: 'break' } };
+  o.grid = Object.assign({}, o.grid, { top: 120, left: 24, right: 36 });
+  if (o.xAxis && !o.xAxis.axisLabel.width) o.xAxis = Object.assign({}, o.xAxis, { axisLabel: Object.assign({}, o.xAxis.axisLabel, { rotate: 0 }) });   // wide picture: no tilt
+  return o;
+}
+async function exportChart(id, type) {
+  const Wd = 1400, Ht = 780, o = exportOpt(id), name = TITLES[id].replace(/\W+/g, '_').replace(/_+$/, '') + '_' + $('fFrom').value + '_' + $('fTo').value;
+  if (type === 'svg') {
+    const c = echarts.init(null, null, { renderer: 'svg', ssr: true, width: Wd, height: Ht });
+    c.setOption(o); const svg = c.renderToSVGString(); c.dispose();
+    return saveBlob(new Blob([svg], { type: 'image/svg+xml' }), name + '.svg');
+  }
+  const box = document.createElement('div');
+  box.style.cssText = `position:fixed;left:-20000px;top:0;width:${Wd}px;height:${Ht}px`; document.body.appendChild(box);
+  const c = echarts.init(box, null, { renderer: 'canvas', width: Wd, height: Ht });
+  c.setOption(o);
+  const url = c.getDataURL({ type: type === 'png' ? 'png' : 'jpeg', pixelRatio: 2, backgroundColor: '#ffffff' });   // PDF embeds a JPEG (small file)
+  c.dispose(); box.remove();
+  if (type !== 'pdf') return saveUrl(url, name + (type === 'jpeg' ? '.jpg' : '.png'));
+  if (!window.jspdf) await loadScript(PDF_LIB);
+  const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), m = 24;
+  const w = pw - 2 * m, h = w * Ht / Wd;
+  pdf.addImage(url, 'JPEG', m, Math.max(m, (ph - h) / 2), w, h);
+  pdf.save(name + '.pdf');
+}
+function loadScript(src) {
+  return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('PDF library could not be loaded. Check the internet connection.')); document.head.appendChild(s); });
+}
+function saveUrl(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function saveBlob(blob, name) { const u = URL.createObjectURL(blob); saveUrl(u, name); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+
+/* ---------- progress per item (as the Progress sheet of the workbook) ---------- */
+function stageCell(p, k, T) {
+  const st = DATA.stages[k], pm = p.months[k] || '', f = firstAct(p, st, T);
+  if (f) return !pm || f.month <= pm ? ['ok', `<b>&#10003; ${monLabel(f.month)}</b><small>Plan ${monLabel(pm) || '-'}</small>`]
+    : ['late', `<b>${monLabel(f.month)}</b><small>Plan ${monLabel(pm)} · +${mdiff(pm, f.month)} bln</small>`];
+  if (p.status !== 'Active') return ['hold', `<b>${esc(p.status)}</b><small>Plan ${monLabel(pm) || '-'}</small>`];
+  if (!pm) return ['', '<small>-</small>'];
+  if (pm < T) return ['over', `<b>Overdue</b><small>Plan ${monLabel(pm)} · ${mdiff(pm, T)} bln</small>`];
+  if (pm === T) return ['due', `<b>Due</b><small>Plan ${monLabel(pm)}</small>`];
+  return ['', `<small>Plan</small>${monLabel(pm)}`];
+}
+function renderProgress() {
+  if (!DATA) return;
+  const r = calc(), T = r.T, S = DATA.stages, qx = $('prSearch').value.trim().toLowerCase(), show = $('prShow').value;
+  const rows = r.all.slice().sort((a, b) => (a.type === 'B' ? 0 : 1) - (b.type === 'B' ? 0 : 1) || a.code.localeCompare(b.code)).map(p => {
+    const cells = S.map((s, k) => stageCell(p, k, T)), nd = cells.filter(c => c[0] === 'ok' || c[0] === 'late').length;
+    const payDone = ['ok', 'late'].includes(cells[S.length - 1][0]), over = cells.some(c => c[0] === 'over');
+    const kind = p.status !== 'Active' && !nd ? 'hold' : payDone ? 'done' : nd ? 'run' : 'new';
+    return { p, cells, nd, over, kind };
+  });
+  const cnt = k => rows.filter(x => x.kind === k).length;
+  chips('pr', [['Items', rows.length + ' item'], ['Completed (Payment done)', String(cnt('done')), 'green'], ['In progress', String(cnt('run'))],
+    ['Not started', String(cnt('new'))], ['With overdue stage', String(rows.filter(x => x.over).length), 'red'], ['Cancel / Postpone', String(cnt('hold'))]]);
+  setTip('prSub', (r.div || 'Semua divisi') + ' · ' + yearTxt() + ' · Posisi s/d ' + monLabel(T) + ' (ikut "To"). Sel = bulan actual tiap tahap; Overdue = jadwal sudah lewat tapi belum ada actual.');
+  const vis = rows.filter(x => (!qx || [x.p.code, x.p.name, x.p.dept, x.p.div].join(' ').toLowerCase().includes(qx)) &&
+    (!show || (show === 'over' ? x.over : x.kind === show)));
+  const foot = S.map((s, k) => { const c = rows.map(x => x.cells[k][0]); return `<td class="n"><small>Done</small>${c.filter(v => v === 'ok' || v === 'late').length}<small>Overdue ${c.filter(v => v === 'over').length}</small></td>`; });
+  $('tProg').innerHTML = '<tr><th>Budget Code</th><th>Investment Name</th><th>Div</th><th>Department</th><th>Type</th><th>Budget (Rp Juta)</th>' +
+    S.map(s => `<th>${esc(s)}</th>`).join('') + '<th>Progress</th></tr>' +
+    vis.map(x => `<tr><td>${esc(x.p.code)}</td><td class="wrap">${esc(x.p.name)}</td><td>${esc(x.p.div)}</td><td>${esc(x.p.dept)}</td><td>${TYPE[x.p.type]}</td>` +
+      `<td class="n">${fmt(x.p.amount)}</td>` + x.cells.map(c => `<td class="st ${c[0]}">${c[1]}</td>`).join('') +
+      `<td>${x.nd}/${S.length} stage<div class="pbarx"><i style="width:${Math.round(x.nd / S.length * 100)}%"></i></div></td></tr>`).join('') +
+    (vis.length ? `<tr class="tot"><td colspan="6">Total ${rows.length} item</td>${foot.join('')}<td></td></tr>` : `<tr><td colspan="${7 + S.length}" class="note">No items found.</td></tr>`);
+}
+$('prSearch').oninput = renderProgress;
+$('prShow').onchange = renderProgress;
+
+/* ---------- lists ---------- */
+function renderPlanList() {
+  const q = $('pSearch').value.trim().toLowerCase();
+  const rows = DATA.plan.filter(p => !q || [p.code, p.name, p.dept, p.div, p.desc].join(' ').toLowerCase().includes(q));
+  $('tPlan').innerHTML = '<tr><th>No.</th><th>Budget Code</th><th>Division</th><th>Department</th><th>Investment Name</th><th>Budget Type</th><th>Amount (Rp Juta)</th><th>Status</th><th>Last Actual Stage</th></tr>' +
+    rows.map(p => `<tr class="click" data-code="${esc(p.code)}"><td class="n">${esc(p.no)}</td><td>${esc(p.code)}</td><td>${esc(p.div)}</td><td>${esc(p.dept)}</td>` +
+      `<td class="wrap">${esc(p.name)}</td><td>${TYPE[p.type]}</td><td class="n">${fmt(p.amount)}</td><td>${esc(p.status)}</td><td>${p.last >= 0 ? DATA.stages[p.last] : '-'}</td></tr>`).join('') +
+    (rows.length ? '' : '<tr><td colspan="9" class="note">No items found.</td></tr>');
+}
+
+function renderActList() {
+  const rows = DATA.actual.slice().sort((a, b) => (b.input + b.date).localeCompare(a.input + a.date)).slice(0, 20);
+  $('tAct').innerHTML = '<tr><th>Date</th><th>Budget Code</th><th>Investment Name</th><th>Stage</th><th>Amount (Rp Juta)</th><th>Document No.</th><th>Remarks</th></tr>' +
+    rows.map(a => { const p = DATA.byCode[a.code] || {};
+      const dd = a.date ? a.date.slice(8, 10) + '-' + monLabel(a.month) : '';
+      return `<tr><td>${dd}</td><td>${esc(a.code)}</td><td class="wrap">${esc(p.name)}</td><td>${esc(a.stage)}</td><td class="n">${fmt(a.amount)}</td><td>${esc(a.doc)}</td><td class="wrap">${esc(a.remarks)}</td></tr>`; }).join('');
+}
+
+/* ---------- Input Plan ---------- */
+const MONTH_IDS = ['pM0', 'pM1', 'pM2', 'pM3', 'pM4', 'pM5'];
+function fillPlanForm(p) {
+  p = p || { code: '', cc: '', div: '', dept: '', name: '', desc: '', amount: '', fm: '', months: ['', '', '', '', '', ''], rec: '', status: 'Active', remarks: '' };
+  $('pCode').value = p.code; $('pCode').readOnly = !!p.code;
+  $('pType').value = p.code ? typeOf(p.code) : 'B'; $('pType').disabled = !!p.code;
+  $('pCc').value = p.cc; $('pDiv').value = p.div; $('pDept').value = p.dept; $('pName').value = p.name;
+  $('pDesc').value = p.desc; $('pAmount').value = p.amount === '' ? '' : p.amount;
+  $('pFm').value = p.fm; MONTH_IDS.forEach((id, i) => $(id).value = p.months[i] || ''); $('pRec').value = p.rec;
+  $('pStatus').value = p.status; $('pRemarks').value = p.remarks;
+  $('pPick').value = p.code;
+}
+$('pPick').onchange = () => { fillPlanForm(DATA.byCode[$('pPick').value]); $('pMsg').textContent = ''; };
+$('pClear').onclick = () => { fillPlanForm(null); $('pMsg').textContent = ''; };
+/* New RBP / No Budget item: suggest the next code (RBP-011, NB-005, ...). */
+$('pType').onchange = () => {
+  const t = $('pType').value;
+  if (t === 'B') { if (/^(RBP|NB)-/i.test($('pCode').value)) $('pCode').value = ''; return; }
+  const n = DATA ? Math.max(0, ...DATA.plan.filter(p => p.type === t).map(p => +p.code.split('-')[1] || 0)) + 1 : 1;
+  $('pCode').value = t + '-' + String(n).padStart(3, '0');
+  if (t === 'NB') $('pAmount').value = 0;
+};
+$('tPlan').onclick = e => {
+  const tr = e.target.closest('tr[data-code]'); if (!tr) return;
+  fillPlanForm(DATA.byCode[tr.dataset.code]); $('pMsg').textContent = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+$('pSearch').oninput = renderPlanList;
+$('planForm').onsubmit = async e => {
+  e.preventDefault();
+  const isNew = !$('pPick').value;
+  const body = { action: 'savePlan', isNew, code: $('pCode').value.trim(), cc: $('pCc').value, div: $('pDiv').value, dept: $('pDept').value,
+    name: $('pName').value, desc: $('pDesc').value, amount: $('pAmount').value, fm: $('pFm').value,
+    months: MONTH_IDS.map(id => $(id).value), rec: $('pRec').value, status: $('pStatus').value, remarks: $('pRemarks').value };
+  await submit('pSave', 'pMsg', body, isNew ? 'Item ' + body.code + ' added.' : 'Item ' + body.code + ' updated.', () => fillPlanForm(DATA.byCode[body.code]));
+};
+
+/* ---------- Input Actual ---------- */
+function showInfo() {
+  const p = DATA && DATA.byCode[$('aCode').value];
+  $('aInfo').innerHTML = p ? `<b>${esc(p.name)}</b> | Budget Type: ${TYPE[p.type]} | Division: ${esc(p.div)} | Department: ${esc(p.dept)} | Amount: ${rp(p.amount)} | Status: ${esc(p.status)} | Last actual stage: ${p.last >= 0 ? DATA.stages[p.last] : '-'}`
+    : '<span class="note">Select a Budget Code to see the item details.</span>';
+}
+$('aCode').onchange = showInfo;
+$('actForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!$('aCode').value) { msg('aMsg', 'Select a Budget Code.', true); return; }
+  const body = { action: 'saveActual', date: $('aDate').value, code: $('aCode').value, stage: $('aStage').value,
+    amount: $('aAmount').value, doc: $('aDoc').value, remarks: $('aRemarks').value };
+  await submit('aSave', 'aMsg', body, 'Actual ' + body.stage + ' for ' + body.code + ' saved.', () => {
+    $('aAmount').value = ''; $('aDoc').value = ''; $('aRemarks').value = ''; $('aCode').value = body.code; showInfo();
+  });
+};
+
+async function submit(btnId, msgId, body, okText, after) {
+  const btn = $(btnId); btn.disabled = true; msg(msgId, 'Saving...');
+  try { setData(await api(body)); after(); msg(msgId, okText); }
+  catch (err) { msg(msgId, err.message, true); }
+  finally { btn.disabled = false; }
+}
+function msg(id, text, err) { const el = $(id); el.textContent = text; el.className = 'msg ' + (err ? 'err' : 'ok'); }
+
+/* ---------- login ---------- */
+function setEditor(token) {
+  TOKEN = token || '';
+  if (TOKEN) localStorage.setItem(TOKEN_KEY, TOKEN); else localStorage.removeItem(TOKEN_KEY);
+  document.body.classList.toggle('editor', !!TOKEN);
+  $('mode').textContent = TOKEN ? 'Editor' : 'View only';
+  $('btnLoginT').textContent = TOKEN ? 'Logout' : 'Login';
+  const cur = document.querySelector('nav button.on');
+  if (!TOKEN && cur && cur.classList.contains('edit')) document.querySelector('nav button[data-p="dash"]').click();
+}
+function openLogin(text) {
+  $('lPass').value = ''; msg('lMsg', text || '', false); $('loginModal').classList.add('on'); setTimeout(() => $('lPass').focus(), 50);
+}
+$('btnLogin').onclick = async () => {
+  if (!TOKEN) { openLogin(); return; }
+  const t = TOKEN; setEditor('');
+  try { await api({ action: 'logout', token: t }); } catch (e) { /* already logged out on this device */ }
+};
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!$('lPass').value) { msg('lMsg', 'Enter the password.', true); return; }
+  $('lBtn').disabled = true; msg('lMsg', 'Checking...');
+  try {
+    const r = await api({ action: 'login', password: $('lPass').value });
+    setEditor(r.token); $('loginModal').classList.remove('on');
+  } catch (err) { msg('lMsg', err.message, true); }
+  finally { $('lBtn').disabled = false; $('lPass').value = ''; }
+};
+$('lClose').onclick = () => $('loginModal').classList.remove('on');
+/* Check a saved session in the background; an expired one switches the app back to view only. */
+async function checkSession() {
+  if (!TOKEN) return;
+  try { const r = await api({ action: 'check' }); if (!r.valid) setEditor(''); } catch (e) { /* keep; a save will ask again if needed */ }
+}
+
+/* ---------- navigation, filters, QR ---------- */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  exitFs();
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.p));
+  $('pageTitle').textContent = b.textContent.trim();
+  $('filterCard').style.display = ['dash', 'charts', 'progress'].includes(b.dataset.p) ? '' : 'none';
+  if (DATA) renderVisible();
+  window.scrollTo(0, 0);
+});
+const onFilter = () => { renderDash(); renderVisible(); };
+$('fDiv').onchange = $('fStage').onchange = onFilter;
+$('fFrom').onchange = $('fTo').onchange = () => { markQuick(); onFilter(); };
+document.querySelectorAll('.qb').forEach(b => b.onclick = () => { if (!DATA) return; setQuick(b.dataset.q); onFilter(); });
+$('fYear').onchange = () => { setYear($('fYear').value); onFilter(); };
+/* FY <-> Calendar: open the year that holds the first month of the current period (the period stays when it fits). */
+document.querySelectorAll('#fYm button').forEach(b => b.onclick = () => {
+  if (!DATA || b.dataset.y === YMODE) return;
+  YMODE = b.dataset.y; setYear(yStart($('fFrom').value || thisMonth(), YMODE)); onFilter();
+});
+$('btnRefresh').onclick = load;
+$('btnQr').onclick = () => {
+  const url = location.href.split('#')[0].split('?')[0];
+  $('qrBox').innerHTML = ''; $('qrUrl').textContent = url;
+  if (window.QRCode) new QRCode($('qrBox'), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  else $('qrBox').textContent = 'QR library could not be loaded.';
+  $('qrModal').classList.add('on');
+};
+$('qrClose').onclick = () => $('qrModal').classList.remove('on');
+$('qrModal').onclick = e => { if (e.target.id === 'qrModal') $('qrModal').classList.remove('on'); };
+
+$('aDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+fillPlanForm(null);
+setEditor(TOKEN);
+load().then(checkSession);
+</script>
+</body>
+</html>
